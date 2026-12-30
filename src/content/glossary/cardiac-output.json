@@ -1,0 +1,9 @@
+{
+  "term": "Cardiac output",
+  "definition": "Volume of blood pumped by the heart per minute; heart rate times stroke volume.",
+  "subject": "Cardiovascular",
+  "related": [
+    "Heart rate",
+    "Stroke volume"
+  ]
+}

@@ -1,0 +1,78 @@
+---
+import Lens from "./lightswind/lens";
+import BrainImage from "../Assets/BrainImage.webp";
+---
+
+<div class="hero-figure">
+  <div class="brain-card">
+    <Lens
+      client:load
+      zoom={2.2}
+      size={160}
+      shape="circle"
+      reticle={false}
+      readout={false}
+      className="h-full w-full"
+    >
+      <img
+        src={BrainImage.src}
+        alt="Human brain anatomical illustration — hover to magnify"
+        class="block h-full w-full object-cover"
+        width={BrainImage.width}
+        height={BrainImage.height}
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      />
+    </Lens>
+  </div>
+</div>
+
+<style>
+  .hero-figure {
+    position: relative;
+    z-index: 10;
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+    transform: translateX(2rem);
+    opacity: 0;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  @media (max-width: 767px) {
+    .hero-figure {
+      transform: translateX(0);
+    }
+  }
+  .brain-card {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .brain-card :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const heroFigure = document.querySelector<HTMLElement>(".hero-figure");
+    if (!heroFigure) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      heroFigure.style.opacity = "1";
+      return;
+    }
+    requestAnimationFrame(() => {
+      heroFigure.style.transform = "translateX(0)";
+      heroFigure.style.opacity = "1";
+    });
+  });
+</script>

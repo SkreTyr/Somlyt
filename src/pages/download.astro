@@ -1,0 +1,35 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+---
+
+<PageLayout
+  title="Download"
+  description="Download the Somlyt app. Coming soon."
+>
+  <section class="wrap page-head">
+    <h1 class="font-display">Download</h1>
+    <p class="muted">The app is not available yet.</p>
+  </section>
+
+  <section class="wrap">
+    <p>
+      Somlyt is still in development. A downloadable version is
+      coming soon. Thanks for your patience.
+    </p>
+    <a class="btn btn-primary disabled" href="#" aria-disabled="true">
+      Download coming soon
+    </a>
+  </section>
+</PageLayout>
+
+<style>
+  .page-head {
+    padding-block: 2.5rem 1.5rem;
+  }
+
+  .disabled {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+</style>

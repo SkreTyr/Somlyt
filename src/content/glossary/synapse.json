@@ -1,0 +1,9 @@
+{
+  "term": "Synapse",
+  "definition": "Junction where a neuron passes a signal to another cell.",
+  "subject": "Neuroscience",
+  "related": [
+    "Neurotransmitter",
+    "Action potential"
+  ]
+}

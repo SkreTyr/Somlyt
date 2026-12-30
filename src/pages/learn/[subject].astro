@@ -1,0 +1,22 @@
+---
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes", ({ data }) => !data.draft);
+  const subjects = [...new Set(notes.map((n) => n.data.subject))].sort();
+  return subjects.map((subject) => ({
+    params: { subject: subject.toLowerCase().replace(/\s+/g, "-") },
+    props: { subject },
+  }));
+}
+
+const { subject } = Astro.props;
+const notes = (await getCollection("notes", ({ data }) => !data.draft && data.subject === subject)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<h1>{subject}</h1>
+<ul>
+  {notes.map((note) => <li><a href={`/notes/${note.id.replace(/\.md$/, "")}`}>{note.data.title}</a></li>)}
+</ul>

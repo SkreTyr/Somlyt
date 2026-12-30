@@ -1,0 +1,9 @@
+{
+  "term": "Receptor",
+  "definition": "A protein that binds a signaling molecule and triggers a cellular response.",
+  "subject": "Pharmacology",
+  "related": [
+    "Drug",
+    "Signal transduction"
+  ]
+}

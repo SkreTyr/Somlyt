@@ -1,0 +1,79 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import SkeletonViewer from "../../components/SkeletonViewer.astro";
+---
+
+<PageLayout title="Demo" description="Demo page with a 3D skeleton viewer.">
+  <SkeletonViewer />
+  <section class="section section-1">
+    <div class="box">
+      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section One</h1>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
+    </div>
+    <div class="box">
+      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section One, part two</h2>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
+    </div>
+  </section>
+
+  <section class="section section-2">
+    <div class="box">
+      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Two</h1>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
+    </div>
+    <div class="box">
+      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Two, part two</h2>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
+    </div>
+  </section>
+
+  <section class="section section-3">
+    <div class="box">
+      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Three</h1>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
+    </div>
+    <div class="box">
+      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Three, part two</h2>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
+    </div>
+  </section>
+
+  <section class="section section-4">
+    <div class="box">
+      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Four</h1>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
+    </div>
+    <div class="box">
+      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Four, part two</h2>
+      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .section {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .box {
+    flex: 1;
+  }
+
+  .section-1 {
+    background: #181a1d;
+  }
+
+  .section-2 {
+    background: #23262b;
+  }
+
+  .section-3 {
+    background: #0e0f11;
+  }
+
+  .section-4 {
+    background: #2a2c2f;
+  }
+</style>

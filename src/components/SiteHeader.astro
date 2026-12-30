@@ -1,0 +1,163 @@
+---
+const links = [
+  { href: "/learn", label: "Demo" },
+  { href: "/notes", label: "Notes" },
+  { href: "/glossary", label: "Glossary" },
+  { href: "/about", label: "About" },
+];
+
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-text font-display text-[22px] leading-none tracking-[0.08em] md:text-[26px]">Somlyt</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a href={l.href} class:list={{ active: path === l.href || path.startsWith(l.href + "/") }}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="btn-download" href="/download" class:list={{ active: path === "/download" }}>Download</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .header-inner nav {
+    display: flex;
+    margin-inline: auto;
+  }
+
+  .btn-download {
+    margin-left: auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    background: var(--brand);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .brand span {
+    font-size: 0.85rem;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.5rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  nav a:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  nav a.active {
+    color: var(--ink);
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--bg);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+
+  .btn-download:hover {
+    background: var(--surface-2);
+  }
+
+  .btn-download.active {
+    background: var(--brand);
+  }
+
+  @media (max-width: 720px) {
+    nav {
+      display: none;
+    }
+
+    .brand {
+      margin-right: auto;
+    }
+
+    .btn-download {
+      margin-left: auto;
+    }
+  }
+</style>
