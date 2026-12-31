@@ -6,55 +6,13 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
 
-const subjects = [...new Set(notes.map((n) => n.data.subject))].sort();
+const subjects = [...new Set(notes.map((note) => note.data.subject))].sort();
 ---
 
 <PageLayout title="Notes" description="Every study note in the Somlyt collection, newest first.">
-  <section class="section section-1">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section One</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
-    </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section One, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
-
-  <section class="section section-2">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Two</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
-    </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Two, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
-
-  <section class="section section-3">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Three</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
-    </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Three, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
-
-  <section class="section section-4">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Four</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
-    </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Four, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
-
-  <section class="wrap">
+  <section class="wrap notes-main px-0">
+    <h1>Study notes</h1>
+    <p class="muted">Explore notes by subject or browse the full collection.</p>
     <h2>Subjects</h2>
     <div class="grid">
       {subjects.map((s) => {
@@ -62,89 +20,23 @@ const subjects = [...new Set(notes.map((n) => n.data.subject))].sort();
         return (
           <a class="card subject" href={`/learn/${s.toLowerCase().replace(/\s+/g, "-")}`}>
             <strong>{s}</strong>
-            <span class="muted small">{count} notes</span>
+            <span class="muted small">{count} {count === 1 ? "note" : "notes"}</span>
           </a>
         );
       })}
     </div>
 
-    <h2 style="margin-top: 2.5rem">All notes</h2>
+    <h2 class="mt-10">All notes</h2>
     <div class="grid">
       {notes.map((note) => (
-        <article class="card">
-          <p class="meta">{note.data.subject}</p>
-          <h3><a href={`/notes/${note.id.replace(/\.md$/, "")}`}>{note.data.title}</a></h3>
+        <a class="card note-link block text-[color:var(--ink)] no-underline [transition:background-color_160ms_ease,_border-color_160ms_ease]" href={`/notes/${note.id.replace(/\.md$/, "")}`}>
+          <p class="meta normal-case tracking-[0.06em] text-[length:0.68rem] font-bold text-[color:var(--brand)] m-0">{note.data.subject}</p>
+          <h3>{note.data.title}</h3>
           <p class="muted small">{note.data.description}</p>
-        </article>
+        </a>
       ))}
     </div>
   </section>
 </PageLayout>
 
-<style>
-  .section {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
 
-  .box {
-    flex: 1;
-  }
-
-  .section-1 {
-    background: #181a1d;
-  }
-
-  .section-2 {
-    background: #23262b;
-  }
-
-  .section-3 {
-    background: #0e0f11;
-  }
-
-  .section-4 {
-    background: #2a2c2f;
-  }
-
-  .subject {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .subject:hover {
-    border-color: var(--brand);
-  }
-
-  .meta {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: var(--brand);
-    margin: 0;
-  }
-
-  h3 {
-    margin: 0.4rem 0 0.25rem;
-    font-size: 1.05rem;
-  }
-
-  h3 a {
-    color: var(--ink);
-  }
-
-  h3 a:hover {
-    color: var(--brand);
-  }
-
-  .grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-</style>

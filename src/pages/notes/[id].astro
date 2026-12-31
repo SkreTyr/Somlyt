@@ -1,38 +1,69 @@
 ---
 import { getCollection, render } from "astro:content";
 import PageLayout from "../../layouts/PageLayout.astro";
+import { compareNotes, noteHref } from "../../lib/noteNavigation";
 
 export async function getStaticPaths() {
   const notes = await getCollection("notes", ({ data }) => !data.draft);
-  return notes.map((note) => ({
-    params: { id: note.id.replace(/\.md$/, "") },
-    props: { note },
-  }));
+  const subjects = new Map<string, typeof notes>();
+  for (const note of notes) {
+    const group = subjects.get(note.data.subject) ?? [];
+    group.push(note);
+    subjects.set(note.data.subject, group);
+  }
+  return [...subjects.values()].flatMap((group) => {
+    group.sort(compareNotes);
+    return group.map((note, index) => ({
+      params: { id: note.id.replace(/\.md$/, "") },
+      props: {
+        note,
+        previous: index > 0 ? group[index - 1] : undefined,
+        next: group.length > 1 ? group[(index + 1) % group.length] : undefined,
+        isLast: index === group.length - 1,
+      },
+    }));
+  });
 }
 
-const { note } = Astro.props;
+const { note, previous, next, isLast } = Astro.props;
 const { Content } = await render(note);
 const updated = note.data.updatedDate ?? note.data.pubDate;
 
 ---
 
 <PageLayout title={note.data.title} description={note.data.description}>
-  <article class="wrap page-head">
-    <p class="meta">{note.data.subject}</p>
+  <article>
+  <header class="wrap page-head max-w-[760px] py-[2.5rem_1.25rem]">
+    <p class="meta normal-case tracking-[0.1em] text-[length:0.75rem] font-bold text-[color:var(--brand)] m-[0_0_0.5rem]">{note.data.subject}</p>
     <h1>{note.data.title}</h1>
     <p class="muted">{note.data.description}</p>
     <p class="small muted">
       Published {note.data.pubDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
       {updated.getTime() !== note.data.pubDate.getTime() && ` · Updated ${updated.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`}
     </p>
+  </header>
+  <div class="wrap prose note-body max-w-[760px] pb-10 [overflow-wrap:anywhere]">
+    <Content />
+  </div>
   </article>
 
-  <section class="wrap prose">
-    <Content />
-  </section>
-
-  <nav class="wrap pager" aria-label="Pagination">
-    <a href="/notes">← All notes</a>
+  <nav class="wrap pager py-[1.5rem_3rem] [border-top:1px_solid_var(--line)] max-w-[760px]" aria-label="Note navigation">
+    <div class="pager-links grid grid-cols-[repeat(auto-fit,_minmax(min(230px,_100%),_1fr))] gap-[0.8rem] mb-4">
+      {previous && (
+        <a class="topic-link" href={noteHref(previous.id)} rel="prev">
+          <span class="topic-label">← Previous topic</span>
+          <strong>{previous.data.title}</strong>
+        </a>
+      )}
+      {next && (
+        <a class="topic-link next-topic" href={noteHref(next.id)} rel={isLast ? undefined : "next"}>
+          <span class="topic-label">{isLast ? "Restart subject →" : "Next topic →"}</span>
+          <strong>{next.data.title}</strong>
+          {next.data.subtopic && next.data.subtopic !== next.data.title && <span class="subtopic-label">{next.data.subtopic}</span>}
+        </a>
+      )}
+    </div>
+    <a class="all-notes text-[length:0.9rem]" href="/notes">← All notes</a>
   </nav>
 </PageLayout>
 
@@ -48,29 +79,4 @@ const updated = note.data.updatedDate ?? note.data.pubDate;
   } catch (e) {}
 </script>
 
-<style>
-  .page-head {
-    padding-block: 2.5rem 1.5rem;
-    max-width: 760px;
-  }
 
-  .meta {
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: var(--brand);
-    margin: 0 0 0.5rem;
-  }
-
-  .prose {
-    max-width: 720px;
-    padding-bottom: 3rem;
-  }
-
-  .pager {
-    padding-block: 1.5rem 3rem;
-    border-top: 1px solid var(--line);
-    max-width: 720px;
-  }
-</style>

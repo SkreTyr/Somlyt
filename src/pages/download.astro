@@ -6,7 +6,7 @@ import PageLayout from "../layouts/PageLayout.astro";
   title="Download"
   description="Download the Somlyt app. Coming soon."
 >
-  <section class="wrap page-head">
+  <section class="wrap page-head py-[2.5rem_1.5rem]">
     <h1 class="font-display">Download</h1>
     <p class="muted">The app is not available yet.</p>
   </section>
@@ -16,20 +16,10 @@ import PageLayout from "../layouts/PageLayout.astro";
       Somlyt is still in development. A downloadable version is
       coming soon. Thanks for your patience.
     </p>
-    <a class="btn btn-primary disabled" href="#" aria-disabled="true">
+    <a class="btn btn-primary disabled pointer-events-none opacity-[0.5] cursor-not-allowed" href="#" aria-disabled="true">
       Download coming soon
     </a>
   </section>
 </PageLayout>
 
-<style>
-  .page-head {
-    padding-block: 2.5rem 1.5rem;
-  }
 
-  .disabled {
-    pointer-events: none;
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-</style>

@@ -8,19 +8,19 @@ const entries = (await getCollection("glossary")).sort((a, b) =>
 ---
 
 <PageLayout title="Glossary" description="A searchable glossary of medical terms for the Somlyt study guide.">
-  <section class="wrap page-head">
+  <section class="wrap page-head py-[2.5rem_1.5rem]">
     <h1 class="font-display text-[32px] leading-none tracking-[0.03em] md:text-[44px]">Glossary</h1>
     <p class="muted">{entries.length} terms. Type to filter.</p>
     <input id="glossary-search" type="search" placeholder="Filter terms…" aria-label="Filter glossary terms" />
   </section>
 
-  <section class="wrap">
+  <section class="wrap glossary-main">
     <ul class="glossary" id="glossary-list">
       {entries.map((entry) => (
-        <li class="term" data-search={`${entry.data.term} ${entry.data.definition} ${entry.data.subject}`.toLowerCase()}>
+        <li id={`term-${entry.id.replace(/\.json$/, "")}`} class="term" data-search={`${entry.data.term} ${entry.data.definition} ${entry.data.subject}`.toLowerCase()}>
           <h2>{entry.data.term}</h2>
           <p class="muted">{entry.data.definition}</p>
-          <p class="small meta">
+          <p class="small meta mt-2 normal-case tracking-[0.06em] text-[length:0.68rem] font-bold text-[color:var(--muted)]">
             {entry.data.subject}
             {entry.data.related.length > 0 && ` · related: ${entry.data.related.join(", ")}`}
           </p>
@@ -48,58 +48,4 @@ const entries = (await getCollection("glossary")).sort((a, b) =>
   </script>
 </PageLayout>
 
-<style>
-  .page-head {
-    padding-block: 2.5rem 1.5rem;
-  }
 
-  #glossary-search {
-    width: min(420px, 100%);
-    margin-top: 1rem;
-    padding: 0.6rem 0.9rem;
-    font: inherit;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-  }
-
-  .glossary {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  }
-
-  .term {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    padding: 1rem 1.15rem;
-  }
-
-  .term h2 {
-    font-size: 1.1rem;
-    margin: 0 0 0.35rem;
-  }
-
-  .term p {
-    margin: 0;
-  }
-
-  .meta {
-    margin-top: 0.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .empty {
-    padding: 2rem 0;
-    text-align: center;
-  }
-</style>

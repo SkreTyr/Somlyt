@@ -1,9 +1,12 @@
 ---
 import { getCollection } from "astro:content";
+import PageLayout from "../../layouts/PageLayout.astro";
+import { compareNotes } from "../../lib/noteNavigation";
 
 export async function getStaticPaths() {
+  const ANATOMY_SUBJECTS = ["Bones", "Nerves", "Muscles", "Skin", "Heart", "Lungs", "Cells"];
   const notes = await getCollection("notes", ({ data }) => !data.draft);
-  const subjects = [...new Set(notes.map((n) => n.data.subject))].sort();
+  const subjects = [...new Set([...ANATOMY_SUBJECTS, ...notes.map((n) => n.data.subject)])].sort();
   return subjects.map((subject) => ({
     params: { subject: subject.toLowerCase().replace(/\s+/g, "-") },
     props: { subject },
@@ -11,12 +14,60 @@ export async function getStaticPaths() {
 }
 
 const { subject } = Astro.props;
-const notes = (await getCollection("notes", ({ data }) => !data.draft && data.subject === subject)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const notes = (await getCollection("notes", ({ data }) => !data.draft && data.subject === subject)).sort(compareNotes);
+
+// Group notes by subtopic (default "Basics"), keeping newest-first order.
+const groups = new Map<string, typeof notes>();
+for (const note of notes) {
+  const key = note.data.subtopic ?? "Basics";
+  const arr = groups.get(key) ?? [];
+  arr.push(note);
+  groups.set(key, arr);
+}
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 ---
 
-<h1>{subject}</h1>
-<ul>
-  {notes.map((note) => <li><a href={`/notes/${note.id.replace(/\.md$/, "")}`}>{note.data.title}</a></li>)}
-</ul>
+<PageLayout title={subject} description={`Study notes for ${subject}, grouped by subtopic.`}>
+  <section class="wrap subject-head py-[2.5rem_0.5rem] max-w-[1080px] px-6">
+    <p class="meta normal-case tracking-[0.1em] text-[length:0.72rem] font-bold text-[color:var(--brand)] m-[0_0_0.5rem]">Subject</p>
+    <h1>{subject}</h1>
+    <p class="muted">
+      {notes.length} {notes.length === 1 ? "note" : "notes"} · {groups.size}{" "}
+      {groups.size === 1 ? "subtopic" : "subtopics"}
+    </p>
+    {groups.size > 1 && (
+      <nav class="subtopic-nav flex flex-wrap gap-2 mt-4" aria-label="Subtopics">
+        {[...groups.keys()].map((sub) => (
+          <a class="subtopic-chip text-[length:0.85rem] font-semibold p-[0.35rem_0.8rem] rounded-full [border:1px_solid_var(--line)] text-[color:var(--ink)] no-underline" href={`#${slugify(sub)}`}>{sub}</a>
+        ))}
+      </nav>
+    )}
+  </section>
+
+  {notes.length === 0 ? (
+    <section class="wrap">
+      <p class="muted">No notes yet for this subject — coming soon.</p>
+    </section>
+  ) : (
+    [...groups.entries()].map(([subtopic, items]) => (
+      <section class="wrap subtopic" id={slugify(subtopic)}>
+        <h2>{subtopic}</h2>
+        <div class="note-grid">
+          {items.map((note) => (
+            <a class="card note-card block text-[color:inherit] no-underline [transition:transform_0.15s_ease,_box-shadow_0.15s_ease]" href={`/notes/${note.id.replace(/\.md$/, "")}`}>
+              <p class="meta normal-case tracking-[0.1em] text-[length:0.72rem] font-bold text-[color:var(--brand)] m-[0_0_0.5rem]">{note.data.subject} · {subtopic}</p>
+              <h3>{note.data.title}</h3>
+              <p class="muted small">{note.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  )}
+
+  <nav class="wrap pager py-[2rem_3rem] max-w-[1080px]" aria-label="Back">
+    <a href="/notes">← All notes</a>
+  </nav>
+</PageLayout>
+
+

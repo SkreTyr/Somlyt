@@ -1,79 +1,518 @@
 ---
 import PageLayout from "../../layouts/PageLayout.astro";
 import SkeletonViewer from "../../components/SkeletonViewer.astro";
+import MuscleViewer from "../../components/MuscleViewer.astro";
 ---
 
-<PageLayout title="Demo" description="Demo page with a 3D skeleton viewer.">
-  <SkeletonViewer />
-  <section class="section section-1">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section One</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
-    </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section One, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
+<PageLayout title="Demo" description="Interactive 3D anatomy demo: explore the skeleton and muscles, then quiz yourself on the model.">
+  <section class="wrap demo-head">
+    <p class="meta normal-case tracking-[0.1em] text-[length:0.72rem] font-bold text-[color:var(--brand)] m-[0_0_0.5rem]">Demo</p>
+    <h1>3D Anatomy Lab</h1>
+    <p class="lead text-[color:var(--muted)] max-w-[56ch] leading-[1.6] m-0">
+      Rotate a real 3D body, click any part to learn it — then flip the quiz on
+      and prove you can find it without labels.
+    </p>
   </section>
 
-  <section class="section section-2">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Two</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
+  <div class="wrap">
+    <div class="subject-tabs flex flex-wrap gap-2 m-[0_0_1.25rem]" role="group" aria-label="3D subject">
+      <button type="button" class="subject-tab active" data-subject="bones" aria-pressed="true">Bones</button>
+      <button type="button" class="subject-tab" data-subject="muscles" aria-pressed="false">Muscles</button>
+      <a class="subject-tab" href="/learn/systems?model=skin">Skin</a>
+      <a class="subject-tab" href="/learn/systems?model=nerves">Nerves</a>
+      <a class="subject-tab" href="/learn/systems?model=heart">Heart</a>
+      <a class="subject-tab" href="/learn/systems?model=lungs">Lungs</a>
+      <a class="subject-tab" href="/learn/systems?model=cells">Cells</a>
     </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Two, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
 
-  <section class="section section-3">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Three</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
-    </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Three, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
+    <div class="demo-grid">
+      <div class="stage" id="stage-bones">
+        <SkeletonViewer />
+      </div>
+      <div class="stage" id="stage-muscles" hidden>
+        <MuscleViewer />
+      </div>
 
-  <section class="section section-4">
-    <div class="box">
-      <h1 class="font-display text-2xl leading-[1.05] tracking-[0.04em] md:text-[28px]">Section Four</h1>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the first div.</p>
+      <aside class="quiz-side" aria-live="polite">
+        <!-- START -->
+        <div id="quiz-start">
+          <h2 id="quiz-subject-title">Bones quiz</h2>
+          <ol class="flowmini m-[0_0_1.25rem] pl-[1.2rem] text-[color:var(--muted)] leading-[1.7] text-[length:0.95rem]">
+            <li>Explore the model in 3D</li>
+            <li>Pick a question style</li>
+            <li>Answer on the model or by choice</li>
+            <li>Get instant feedback</li>
+            <li>See your results</li>
+          </ol>
+          <fieldset class="mode-picker [border:0] m-[0_0_1rem] p-0 grid gap-[0.6rem]">
+            <legend class="mode-legend text-[length:0.72rem] font-bold normal-case tracking-[0.1em] text-[color:var(--faint)] mb-1 p-0">Quiz style</legend>
+            <label class="mode-option flex gap-[0.7rem] items-start [border:1px_solid_var(--line)] rounded-[12px] p-[0.8rem_1rem] cursor-pointer [transition:border-color_0.15s_ease,_background_0.15s_ease]">
+              <input type="radio" name="qmode" value="find" checked />
+              <span class="mode-body block min-w-0">
+                <span class="mode-dir inline-block text-[length:0.62rem] font-extrabold normal-case tracking-[0.1em] text-[color:var(--faint)] mb-[0.15rem]">Name → Model</span>
+                <strong>Find it</strong>
+                <small>We name a part — you click it on the 3D model.</small>
+              </span>
+            </label>
+            <label class="mode-option flex gap-[0.7rem] items-start [border:1px_solid_var(--line)] rounded-[12px] p-[0.8rem_1rem] cursor-pointer [transition:border-color_0.15s_ease,_background_0.15s_ease]">
+              <input type="radio" name="qmode" value="name" />
+              <span class="mode-body block min-w-0">
+                <span class="mode-dir inline-block text-[length:0.62rem] font-extrabold normal-case tracking-[0.1em] text-[color:var(--faint)] mb-[0.15rem]">Model → Name</span>
+                <strong>Name it</strong>
+                <small>You click a part — then pick its name.</small>
+              </span>
+            </label>
+            <label class="mode-option flex gap-[0.7rem] items-start [border:1px_solid_var(--line)] rounded-[12px] p-[0.8rem_1rem] cursor-pointer [transition:border-color_0.15s_ease,_background_0.15s_ease]">
+              <input type="radio" name="qmode" value="name-to-meaning" />
+              <span class="mode-body block min-w-0">
+                <span class="mode-dir inline-block text-[length:0.62rem] font-extrabold normal-case tracking-[0.1em] text-[color:var(--faint)] mb-[0.15rem]">Name → Meaning</span>
+                <strong>What does it do?</strong>
+                <small>We show the part — you pick what it means.</small>
+              </span>
+            </label>
+            <label class="mode-option flex gap-[0.7rem] items-start [border:1px_solid_var(--line)] rounded-[12px] p-[0.8rem_1rem] cursor-pointer [transition:border-color_0.15s_ease,_background_0.15s_ease]">
+              <input type="radio" name="qmode" value="meaning-to-name" />
+              <span class="mode-body block min-w-0">
+                <span class="mode-dir inline-block text-[length:0.62rem] font-extrabold normal-case tracking-[0.1em] text-[color:var(--faint)] mb-[0.15rem]">Meaning → Name</span>
+                <strong>Which part is this?</strong>
+                <small>We give the meaning — you pick the part.</small>
+              </span>
+            </label>
+          </fieldset>
+          <p id="quiz-best" class="muted small"></p>
+          <button id="quiz-start-btn" class="btn btn-primary" type="button">Start quiz</button>
+          <p class="muted small">Not in a quiz? Click any part of the model to learn it.</p>
+        </div>
+
+        <!-- PLAY -->
+        <div id="quiz-play" hidden>
+          <div class="q-top flex justify-between font-bold text-[color:var(--ink)] text-[length:0.9rem]">
+            <span id="q-counter"></span>
+            <span id="q-score"></span>
+          </div>
+          <div class="q-track h-[8px] rounded-full [background:var(--surface-2)] overflow-hidden mt-[0.6rem]" aria-hidden="true"><div class="q-fill" id="q-fill"></div></div>
+          <h3 id="q-prompt"></h3>
+          <p id="q-hint" class="muted small" hidden></p>
+          <div id="q-options" class="q-options" hidden></div>
+          <p id="q-feedback" class="q-feedback" aria-live="polite"></p>
+          <div class="q-actions flex gap-[0.6rem] flex-wrap items-center">
+            <button id="q-hint-btn" class="btn btn-ghost btn-sm" type="button">Hint</button>
+            <button id="q-quit" class="btn btn-ghost btn-sm" type="button">Quit</button>
+            <button id="q-next" class="btn btn-primary btn-sm" type="button" hidden>Next</button>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="quiz-results" hidden>
+          <h3>Results</h3>
+          <p id="r-score" class="r-score"></p>
+          <ul id="r-list" class="r-list"></ul>
+          <div class="q-actions flex gap-[0.6rem] flex-wrap items-center">
+            <button id="r-again" class="btn btn-primary btn-sm" type="button">Play again</button>
+            <button id="r-explore" class="btn btn-ghost btn-sm" type="button">Explore in 3D</button>
+          </div>
+        </div>
+      </aside>
     </div>
-    <div class="box">
-      <h2 class="font-sans font-semibold text-base leading-snug md:text-[17px]">Section Four, part two</h2>
-      <p class="font-sans font-medium text-[15px] leading-relaxed tracking-normal md:text-base">Placeholder content for the second div.</p>
-    </div>
-  </section>
+
+    <p class="muted small">
+      Muscle references
+      <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs">Upper limbs</a>
+      · <a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs">Lower limbs</a>
+    </p>
+
+    <section class="flow-strip" aria-label="How the quiz works">
+      <h2>How the quiz works</h2>
+      <ol>
+        <li><strong>Explore</strong><span>Spin the 3D model and click parts to learn them.</span></li>
+        <li><strong>Pick a style</strong><span>Find it, name it, name → meaning, or meaning → name. The model stays in play.</span></li>
+        <li><strong>Answer</strong><span>Click the model or pick the right name/meaning. The asked part glows gold.</span></li>
+        <li><strong>Instant feedback</strong><span>Right or wrong, with the real name and a fact to lock it in.</span></li>
+        <li><strong>Results</strong><span>First-try score, a review list, and your best score saved per style.</span></li>
+      </ol>
+    </section>
+  </div>
 </PageLayout>
 
-<style>
-  .section {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+<script>
+  type Target = { id: string; name: string; hint: string; fact: string };
+  type SubjectQuiz = { label: string; kind: string; targets: Target[]; pool: string[] };
+
+  const QUIZ_DATA: Record<string, SubjectQuiz> = {
+    bones: {
+      label: "Bones",
+      kind: "bone",
+      targets: [
+        { id: "skull", name: "Skull", hint: "The fused case on top — click the head.", fact: "22 bones total: 8 cranium + 14 face." },
+        { id: "femur", name: "Femur", hint: "The longest bone — in the thigh, hip to knee.", fact: "Strong enough to support roughly 30× your body weight." },
+        { id: "humerus", name: "Humerus", hint: "The upper-arm bone, shoulder to elbow.", fact: "Its ball top sits in the body's most mobile joint." },
+        { id: "tibia", name: "Tibia", hint: "The shin bone — front of the lower leg.", fact: "Carries about 85% of the leg's load." },
+        { id: "ribcage", name: "Rib cage", hint: "The cage around the heart and lungs.", fact: "12 pairs — the first 7 are true ribs." },
+        { id: "mandible", name: "Mandible", hint: "Your jawbone — the movable one, under the teeth.", fact: "The only movable bone in the skull." },
+        { id: "clavicle-l", name: "Clavicle (L)", hint: "A collarbone — follow it from the chest to the shoulder.", fact: "The most commonly fractured bone." },
+        { id: "scapula-r", name: "Scapula (R)", hint: "A shoulder blade — turn the model around to find it on the back.", fact: "Its socket holds the humerus head." },
+      ],
+      pool: ["Skull", "Femur", "Humerus", "Tibia", "Rib cage", "Mandible", "Radius", "Ulna", "Pelvis", "Patella"],
+    },
+    muscles: {
+      label: "Muscles",
+      kind: "muscle",
+      targets: [
+        { id: "deltoid-l", name: "Deltoid (L)", hint: "The rounded cap over the shoulder.", fact: "Abducts the arm sideways — and a common vaccine site." },
+        { id: "biceps-r", name: "Biceps brachii (R)", hint: "Front of the upper arm — the classic flexing muscle.", fact: "Flexes the elbow and turns the palm up." },
+        { id: "triceps-l", name: "Triceps brachii (L)", hint: "Behind the biceps, on the back of the upper arm.", fact: "The only muscle that straightens the elbow." },
+        { id: "pectoralis-r", name: "Pectoralis major (R)", hint: "The broad chest muscle.", fact: "Pulls the arm across the body — push-ups live here." },
+        { id: "abdominals", name: "Abdominals", hint: "The segmented six-pack down the front of the torso.", fact: "Bands of tendon split it into segments." },
+        { id: "quadriceps-l", name: "Quadriceps (L)", hint: "Front of the thigh — the knee-straightening group.", fact: "Four muscles in one group, sharing the kneecap tendon." },
+        { id: "gastrocnemius-r", name: "Gastrocnemius (R)", hint: "The calf bulge on the back of the lower leg.", fact: "Points the toes — standing on tiptoe and jumping." },
+        { id: "gluteus-l", name: "Gluteus maximus (L)", hint: "The buttock muscle — turn the model around.", fact: "The largest single muscle in the body." },
+        { id: "latissimus-r", name: "Latissimus dorsi (R)", hint: "The broad muscle of the lower back.", fact: "Extends and adducts the upper arm." },
+        { id: "serratus-l", name: "Serratus anterior (L)", hint: "The slips along the side of the ribs.", fact: "Moves the scapula forward around the rib cage." },
+        { id: "tibialis-r", name: "Tibialis anterior (R)", hint: "The front of the shin.", fact: "Dorsiflexes the ankle." },
+        { id: "soleus-l", name: "Soleus (L)", hint: "The deeper muscle at the back of the calf.", fact: "Plantarflexes the ankle." },
+      ],
+      pool: ["Deltoid", "Biceps brachii", "Triceps brachii", "Pectoralis major", "Abdominals", "Quadriceps", "Hamstrings", "Gastrocnemius", "Trapezius", "Gluteus maximus", "Latissimus dorsi", "Serratus anterior", "Tibialis anterior", "Soleus"],
+    },
+  };
+
+  const $ = (id: string) => document.getElementById(id);
+  const startEl = $("quiz-start"), playEl = $("quiz-play"), resultsEl = $("quiz-results");
+  const promptEl = $("q-prompt"), hintEl = $("q-hint"), feedbackEl = $("q-feedback");
+  const optionsEl = $("q-options"), counterEl = $("q-counter"), scoreEl = $("q-score"), fillEl = $("q-fill");
+  const nextBtn = $("q-next") as HTMLButtonElement | null;
+  const hintBtn = $("q-hint-btn") as HTMLButtonElement | null;
+  const panel = document.querySelector<HTMLElement>(".quiz-side");
+
+  let subject = "bones";
+  let mode = "find";
+  let active = false;
+  let questions: Target[] = [];
+  let qi = 0;
+  let firstTry = true;
+  let score = 0;
+  let awaitingChoice = false;
+  let usedNameIds = new Set<string>();
+  let results: { name: string; firstTry: boolean }[] = [];
+
+  const shuffle = <T,>(arr: T[]): T[] => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const baseOf = (id: string) => id.replace(/-[lr]$/, "");
+  const emit = (type: string, detail: Record<string, unknown>) =>
+    window.dispatchEvent(new CustomEvent(type, { detail }));
+
+  function bestKey() {
+    return `somlyt:quiz3d:${subject}:${mode}`;
+  }
+  function loadBest() {
+    try {
+      const raw = localStorage.getItem(bestKey());
+      const parsed = raw ? JSON.parse(raw) : {};
+      const best = $("quiz-best");
+      if (best)
+        best.textContent =
+          typeof parsed.best === "number"
+            ? `Best first-try score: ${parsed.best} of 5`
+            : "No attempts yet — your best score will save here.";
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  function saveBest() {
+    try {
+      const raw = localStorage.getItem(bestKey());
+      const parsed = raw ? JSON.parse(raw) : {};
+      parsed.best = Math.max(parsed.best ?? 0, score);
+      parsed.last = score;
+      localStorage.setItem(bestKey(), JSON.stringify(parsed));
+    } catch {
+      /* storage unavailable */
+    }
   }
 
-  .box {
-    flex: 1;
+  function show(state: "start" | "play" | "results") {
+    if (startEl) startEl.hidden = state !== "start";
+    if (playEl) playEl.hidden = state !== "play";
+    if (resultsEl) resultsEl.hidden = state !== "results";
   }
 
-  .section-1 {
-    background: #181a1d;
+  function setFeedback(text: string, kind: "" | "correct" | "incorrect") {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = text;
+    feedbackEl.className = "q-feedback" + (kind ? " " + kind : "");
   }
 
-  .section-2 {
-    background: #23262b;
+  function shake() {
+    if (!panel) return;
+    panel.classList.remove("shake");
+    void panel.offsetWidth;
+    panel.classList.add("shake");
   }
 
-  .section-3 {
-    background: #0e0f11;
+  function nextQuestion() {
+    const q = questions[qi];
+    if (!q) return;
+    if (playEl) {
+      playEl.classList.remove("quiz-enter");
+      void playEl.offsetWidth;
+      playEl.classList.add("quiz-enter");
+    }
+    firstTry = true;
+    awaitingChoice = false;
+    // Bring back any bones hidden by wrong clicks in the previous question.
+    emit("somlyt:bone-visibility", { subject, id: "all", visible: true });
+    const kind = QUIZ_DATA[subject].kind;
+    const label = QUIZ_DATA[subject].label.toLowerCase();
+
+    if (promptEl) {
+      if (mode === "find") {
+        promptEl.textContent = `Click the ${q.name} on the 3D ${label} model.`;
+      } else if (mode === "name") {
+        promptEl.textContent = `Click any glowing ${kind} on the model?`;
+      } else if (mode === "name-to-meaning") {
+        promptEl.textContent = `What best describes the ${q.name}?`;
+      } else {
+        promptEl.textContent = `Which ${kind} matches this? “${q.fact}”`;
+      }
+    }
+
+    if (hintEl) {
+      hintEl.hidden = true;
+      hintEl.textContent = q.hint;
+    }
+    if (nextBtn) nextBtn.hidden = true;
+    if (hintBtn) hintBtn.disabled = mode !== "find";
+    setFeedback("", "");
+    if (counterEl) counterEl.textContent = `Question ${qi + 1} of ${questions.length}`;
+    if (scoreEl) scoreEl.textContent = `First-try: ${score}`;
+    if (fillEl) fillEl.style.width = `${(qi / questions.length) * 100}%`;
+
+    // Highlight the asked part for modes where the site chooses the part.
+    if (mode === "find" || mode === "name-to-meaning" || mode === "meaning-to-name") {
+      emit("somlyt:highlight-bone", { subject, id: q.id });
+    }
+
+    // Choice-based modes render options immediately.
+    if (mode === "name-to-meaning") {
+      renderMeaningOptions(q);
+    } else if (mode === "meaning-to-name") {
+      renderNameOptions(q);
+    } else {
+      if (optionsEl) optionsEl.hidden = true;
+    }
   }
 
-  .section-4 {
-    background: #2a2c2f;
+  function recordAndAdvance(correctFirstTry: boolean, factText: string) {
+    const q = questions[qi];
+    results.push({ name: q.name, firstTry: correctFirstTry });
+    if (correctFirstTry) score++;
+    if (scoreEl) scoreEl.textContent = `First-try: ${score}`;
+    if (nextBtn) nextBtn.hidden = false;
   }
-</style>
+
+  function handleFindClick(id: string, name: string | null) {
+    const q = questions[qi];
+    if (!q) return;
+    if (baseOf(id) === baseOf(q.id)) {
+      setFeedback(`Correct — that's the ${q.name}. ${q.fact}`, "correct");
+      recordAndAdvance(firstTry, q.fact);
+      emit("somlyt:highlight-bone", { subject, id: "" });
+      // Restore any bones hidden by wrong guesses before moving on.
+      emit("somlyt:bone-visibility", { subject, id: "all", visible: true });
+    } else {
+      firstTry = false;
+      shake();
+      // Hide the wrong bone so the user can focus on what's left; it returns next question.
+      emit("somlyt:bone-visibility", { subject, id, visible: false });
+      setFeedback(`That's the ${name || "wrong part"} — keep looking.`, "incorrect");
+    }
+  }
+
+  function lockOptions(correctValue: string, picked: string, correctMsg: string, wrongMsg: string, factText: string) {
+    if (!optionsEl) return;
+    optionsEl.querySelectorAll<HTMLButtonElement>(".q-option").forEach((b) => {
+      b.disabled = true;
+      const val = b.dataset.value || "";
+      if (val === correctValue) b.classList.add("is-correct");
+      if (val === picked && val !== correctValue) b.classList.add("is-wrong");
+    });
+    if (picked === correctValue) {
+      setFeedback(correctMsg, "correct");
+      recordAndAdvance(firstTry, factText);
+    } else {
+      firstTry = false;
+      shake();
+      setFeedback(wrongMsg, "incorrect");
+      recordAndAdvance(false, factText);
+    }
+    if (nextBtn) nextBtn.hidden = false;
+  }
+
+  function renderNameOptions(q: Target, clickedName?: string, clickedFact?: string) {
+    // When used by "name" mode, clickedName/fact are the actual clicked bone.
+    // When used by "meaning-to-name", q is the target question itself.
+    const answerName = clickedName ?? q.name;
+    const answerFact = clickedFact ?? q.fact;
+    awaitingChoice = true;
+    const pool = QUIZ_DATA[subject].pool.filter((n) => n !== answerName);
+    const picks = shuffle([answerName, ...shuffle(pool).slice(0, 3)]);
+    if (promptEl) {
+      promptEl.textContent =
+        mode === "name"
+          ? `Which ${QUIZ_DATA[subject].kind} is this?`
+          : `Which ${QUIZ_DATA[subject].kind} matches this? “${q.fact}”`;
+    }
+    if (!optionsEl) return;
+    optionsEl.hidden = false;
+    optionsEl.innerHTML = picks
+      .map((p) => `<button type="button" class="q-option" data-value="${p.replace(/"/g, "&quot;")}">${p}</button>`)
+      .join("");
+    optionsEl.querySelectorAll<HTMLButtonElement>(".q-option").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        if (!active || btn.disabled) return;
+        const pick = btn.dataset.value || "";
+        lockOptions(
+          answerName,
+          pick,
+          `Correct — ${answerName}. ${answerFact}`,
+          `Not quite — it's ${answerName}. ${answerFact}`,
+          answerFact,
+        );
+      }),
+    );
+  }
+
+  function renderMeaningOptions(q: Target) {
+    awaitingChoice = true;
+    const pool = QUIZ_DATA[subject].targets
+      .filter((t) => t.id !== q.id)
+      .map((t) => t.fact);
+    const picks = shuffle([q.fact, ...shuffle(pool).slice(0, 3)]);
+    if (!optionsEl) return;
+    optionsEl.hidden = false;
+    optionsEl.innerHTML = picks
+      .map((p) => `<button type="button" class="q-option q-option-meaning" data-value="${p.replace(/"/g, "&quot;")}">${p}</button>`)
+      .join("");
+    optionsEl.querySelectorAll<HTMLButtonElement>(".q-option").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        if (!active || btn.disabled) return;
+        const pick = btn.dataset.value || "";
+        lockOptions(
+          q.fact,
+          pick,
+          `Correct — ${q.name}. ${q.fact}`,
+          `Not quite. ${q.name}: ${q.fact}`,
+          q.fact,
+        );
+      }),
+    );
+  }
+
+  function handleNameClick(id: string, name: string | null, fact: string | null) {
+    if (awaitingChoice || !name) return;
+    if (usedNameIds.has(baseOf(id))) {
+      setFeedback(`Already asked ? click a different ${QUIZ_DATA[subject].kind}.`, "incorrect");
+      shake();
+      return;
+    }
+    usedNameIds.add(baseOf(id));
+    setFeedback("", "");
+    renderNameOptions({ id, name, hint: "", fact: fact || "" }, name, fact || "");
+  }
+
+  window.addEventListener("somlyt:bone-selected", (e) => {
+    if (!active) return;
+    const d = (e as CustomEvent).detail;
+    if (!d || d.subject !== subject || !d.id) return;
+    if (mode === "find") handleFindClick(d.id, d.name);
+    else if (mode === "name") handleNameClick(d.id, d.name, d.fact);
+    // name-to-meaning / meaning-to-name: answer via the option buttons.
+  });
+
+  function startQuiz() {
+    const picked = document.querySelector<HTMLInputElement>('input[name="qmode"]:checked');
+    mode = picked?.value ?? "find";
+    questions = shuffle(QUIZ_DATA[subject].targets).slice(0, 5);
+    qi = 0;
+    score = 0;
+    results = [];
+    usedNameIds = new Set<string>();
+    active = true;
+    emit("somlyt:quiz-start", { subject });
+    show("play");
+    nextQuestion();
+  }
+
+  function endQuiz(showResults: boolean) {
+    active = false;
+    emit("somlyt:quiz-end", { subject });
+    if (showResults) {
+      saveBest();
+      const rScore = $("r-score");
+      if (rScore)
+        rScore.textContent = `${score} of ${questions.length} answered first-try`;
+      const rList = $("r-list");
+      if (rList)
+        rList.innerHTML = results
+          .map(
+            (r) =>
+              `<li><span>${r.name}</span><span class="${r.firstTry ? "ok" : "retry"}">${r.firstTry ? "First try" : "Got there"}</span></li>`,
+          )
+          .join("");
+      show("results");
+    } else {
+      loadBest();
+      show("start");
+    }
+  }
+
+  $("quiz-start-btn")?.addEventListener("click", startQuiz);
+  $("q-next")?.addEventListener("click", () => {
+    qi++;
+    if (qi >= questions.length) endQuiz(true);
+    else nextQuestion();
+  });
+  $("q-quit")?.addEventListener("click", () => endQuiz(false));
+  $("r-again")?.addEventListener("click", startQuiz);
+  $("r-explore")?.addEventListener("click", () => endQuiz(false));
+  hintBtn?.addEventListener("click", () => {
+    if (hintEl) hintEl.hidden = false;
+  });
+  document.querySelectorAll<HTMLInputElement>('input[name="qmode"]').forEach((r) =>
+    r.addEventListener("change", loadBest),
+  );
+
+  // Subject tabs: switch the 3D model shown beside the quiz.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".subject-tab[data-subject]")];
+  tabs.forEach((tab) =>
+    tab.addEventListener("click", () => {
+      const next = tab.dataset.subject;
+      if (!next || next === subject) return;
+      if (active) endQuiz(false);
+      subject = next;
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-pressed", String(on));
+      });
+      const bonesStage = $("stage-bones");
+      const musclesStage = $("stage-muscles");
+      if (bonesStage) bonesStage.hidden = subject !== "bones";
+      if (musclesStage) musclesStage.hidden = subject !== "muscles";
+      const title = $("quiz-subject-title");
+      if (title) title.textContent = `${QUIZ_DATA[subject].label} quiz`;
+      show("start");
+      loadBest();
+      requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+    }),
+  );
+
+  loadBest();
+</script>
+
+
