@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" role="img" aria-labelledby="title desc"><title id="title">The reflex arc</title><desc id="desc">A reflex is a quick, automatic response to a change. A spinal reflex can begin before you consciously notice the stimulus.</desc><style>
+           .traveler { offset-rotate: 0deg; animation: travel 5s linear infinite; }
+           .object { transform-box: fill-box; transform-origin: center; animation: breathe 4s ease-in-out infinite; }
+           .flap { transform-box: fill-box; transform-origin: left center; animation: flap 3s ease-in-out infinite; }
+           .plunger { animation: plunger 3.8s ease-in-out infinite; }
+           .accordion { transform-box: fill-box; transform-origin: right center; animation: accordion 4s ease-in-out infinite; }
+           .particle { animation: particle 3s ease-in-out infinite; }
+           text { paint-order: stroke; stroke: #262626; stroke-width: 3px; stroke-linejoin: round; }
+           @keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+           @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+           @keyframes flap { 0%,100% { transform: rotate(0); } 45% { transform: rotate(12deg); } }
+           @keyframes plunger { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-28px); } }
+           @keyframes accordion { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.92); } }
+           @keyframes particle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+           @media (prefers-reduced-motion: reduce) { .traveler, .object, .flap, .plunger, .accordion, .particle { animation: none; } }
+           </style><rect x="1" y="1" width="798" height="298" rx="13" fill="#262626" stroke="#a5a5a5" stroke-width="2"/><text x="36" y="35" fill="#e4e4e4" font-size="22" font-family="system-ui" font-weight="600">The reflex arc</text><g transform="translate(40 48)"><rect x="17" y="47" width="111" height="83" rx="10" fill="#444" stroke="#a5a5a5" stroke-width="2"/><circle cx="72" cy="85" r="22" fill="#555" stroke="#e4e4e4" stroke-width="2"/><rect x="290" y="12" width="130" height="132" rx="12" fill="#414141" stroke="#a5a5a5" stroke-width="2"/><path d="M311 37 H399 M311 119 H399 M354 37 V119" fill="none" stroke="#a5a5a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 85 H290 M420 85 H575" fill="none" stroke="#a5a5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M575 61 Q619 28 698 61 V109 Q622 142 575 109 Z" fill="#444" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M589 76 H682 M589 94 H682" fill="none" stroke="#a5a5a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="72" y="151" text-anchor="middle" fill="#e4e4e4" font-size="14" font-family="system-ui">Doorbell</text><text x="355" y="166" text-anchor="middle" fill="#e4e4e4" font-size="14" font-family="system-ui">Local circuit</text><text x="637" y="153" text-anchor="middle" fill="#e4e4e4" font-size="14" font-family="system-ui">Light / response</text><g style="offset-path:path('M72 85 H354 V42 H399 V85 H643');animation-delay:-0.0s" class="traveler"><circle r="5" fill="#fafafa" stroke="#888" stroke-width="2"/></g></g></svg>

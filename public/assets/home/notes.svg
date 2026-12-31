@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" role="img" aria-labelledby="title">
+  <title id="title">A set of study notes</title>
+  <rect width="520" height="210" rx="14" fill="#f1f1f1"/>
+  <g fill="#fff" stroke="#777" stroke-width="2">
+    <rect x="115" y="38" width="185" height="145" rx="8" transform="rotate(-8 115 38)"/>
+    <rect x="210" y="26" width="185" height="156" rx="8"/>
+  </g>
+  <g stroke="#555" stroke-width="4" stroke-linecap="round">
+    <path d="M230 49h87M230 70h140M230 87h140M230 104h98M230 135h140M230 152h115"/>
+  </g>
+</svg>

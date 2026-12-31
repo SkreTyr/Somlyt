@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 270" role="img" aria-labelledby="title desc"><title id="title">Pressure in a vessel</title><desc id="desc">Pressure changes as the heart contracts and relaxes.</desc><style>
+           .traveler { offset-rotate: 0deg; animation: travel 5s linear infinite; }
+           .object { transform-box: fill-box; transform-origin: center; animation: breathe 4s ease-in-out infinite; }
+           .flap { transform-box: fill-box; transform-origin: left center; animation: flap 3s ease-in-out infinite; }
+           .plunger { animation: plunger 3.8s ease-in-out infinite; }
+           .accordion { transform-box: fill-box; transform-origin: right center; animation: accordion 4s ease-in-out infinite; }
+           .particle { animation: particle 3s ease-in-out infinite; }
+           text { paint-order: stroke; stroke: #262626; stroke-width: 3px; stroke-linejoin: round; }
+           @keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+           @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+           @keyframes flap { 0%,100% { transform: rotate(0); } 45% { transform: rotate(12deg); } }
+           @keyframes plunger { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-28px); } }
+           @keyframes accordion { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.92); } }
+           @keyframes particle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+           @media (prefers-reduced-motion: reduce) { .traveler, .object, .flap, .plunger, .accordion, .particle { animation: none; } }
+           </style><rect x="1" y="1" width="378" height="268" rx="13" fill="#262626" stroke="#a5a5a5" stroke-width="2"/><text x="15" y="23" fill="#e4e4e4" font-size="15" font-family="system-ui" font-weight="600">Pressure in a vessel</text><g transform="translate(10 48) scale(.5)"><path d="M12 68 Q164 68 250 68 T488 68 H706 V127 H488 Q377 127 250 127 T12 127 Z" fill="#414141" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 81 H706 M15 114 H706" fill="none" stroke="#777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 34 H106 V68 H25 Z" fill="#555" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="44" y="17" width="44" height="19" rx="4" fill="#555" stroke="#a5a5a5" stroke-width="2"/><circle cx="559" cy="36" r="24" fill="#444" stroke="#e4e4e4" stroke-width="2"/><path d="M559 36 L572 23 M559 60 V68" fill="none" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M261 68 L294 27 H382" fill="none" stroke="#777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><g style="offset-path:path('M12 98 Q137 98 232 89 Q334 73 420 98 T704 98');animation-delay:-0.0s" class="traveler"><circle r="5" fill="#fafafa" stroke="#888" stroke-width="2"/></g></g><text x="15" y="179" fill="#e4e4e4" font-size="12" font-family="system-ui">Pressure wave</text><text x="195" y="179" fill="#e4e4e4" font-size="12" font-family="system-ui">Pump</text><text x="15" y="203" fill="#e4e4e4" font-size="12" font-family="system-ui">Pressure reading</text></svg>

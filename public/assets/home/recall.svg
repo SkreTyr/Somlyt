@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" role="img" aria-labelledby="title desc">
+  <title id="title">How recall works</title>
+  <desc id="desc">Read a note, try to remember its answer, then review the result. A moving signal follows the loop.</desc>
+  <style>
+    .signal { stroke-dasharray: 5 95; animation: signal 5s linear infinite; }
+    .focus { opacity: 0; animation: focus 5s ease-in-out infinite; }
+    .middle { animation-delay: -3.33s; }
+    .last { animation-delay: -1.66s; }
+    .answer { transform-box: fill-box; transform-origin: center; animation: reveal 5s ease-in-out infinite; }
+    @keyframes signal { to { stroke-dashoffset: -100; } }
+    @keyframes focus { 0%, 28%, 100% { opacity: 0; } 8%, 20% { opacity: 1; } }
+    @keyframes reveal { 0%, 30%, 100% { transform: scaleX(1); } 36%, 42% { transform: scaleX(.85); } }
+    @media (prefers-reduced-motion: reduce) {
+      .signal, .focus, .answer { animation: none; }
+      .focus { opacity: 0; }
+    }
+  </style>
+  <rect x="1" y="1" width="518" height="208" rx="15" fill="#262626" stroke="#555"/>
+  <path d="M88 148 V173 Q88 187 106 187 H414 Q432 187 432 173 V148 M88 89 H432"
+        fill="none" stroke="#666" stroke-width="2"/>
+  <path class="signal" pathLength="100"
+        d="M88 89 H432 V173 Q432 187 414 187 H106 Q88 187 88 173 Z"
+        fill="none" stroke="#eee" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#414141" stroke="#aaa" stroke-width="2">
+    <rect x="31" y="30" width="114" height="118" rx="10"/>
+    <rect x="203" y="30" width="114" height="118" rx="10"/>
+    <rect x="375" y="30" width="114" height="118" rx="10"/>
+  </g>
+  <g fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 63 Q66 56 88 68 Q110 56 128 63 V102 Q109 95 88 107 Q67 95 48 102 Z M88 68 V107 M56 74 Q69 70 80 76 M96 76 Q109 70 120 74"/>
+    <path d="M244 70 Q244 56 260 56 Q276 56 276 69 Q276 79 263 85 V93 M263 104 h.1"/>
+    <g class="answer">
+      <rect x="393" y="55" width="78" height="55" rx="7"/>
+      <path d="m411 82 13 13 25-27"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#eee" stroke-width="2.5">
+    <rect class="focus" x="33" y="32" width="110" height="114" rx="9"/>
+    <rect class="focus middle" x="205" y="32" width="110" height="114" rx="9"/>
+    <rect class="focus last" x="377" y="32" width="110" height="114" rx="9"/>
+  </g>
+  <g fill="#eee" font-family="system-ui, sans-serif" font-size="15" text-anchor="middle">
+    <text x="88" y="133">Read</text>
+    <text x="260" y="133">Recall</text>
+    <text x="432" y="133">Review</text>
+  </g>
+</svg>

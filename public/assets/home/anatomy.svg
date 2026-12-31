@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" role="img" aria-labelledby="title">
+  <title id="title">Anatomy models, notes and glossary</title>
+  <rect width="520" height="210" rx="14" fill="#f1f1f1"/>
+  <g stroke="#666" stroke-width="2" fill="#fff">
+    <rect x="29" y="23" width="200" height="164" rx="10"/>
+    <rect x="252" y="23" width="239" height="75" rx="10"/>
+    <rect x="252" y="112" width="239" height="75" rx="10"/>
+  </g>
+  <g fill="none" stroke="#555" stroke-width="3" stroke-linecap="round">
+    <ellipse cx="129" cy="55" rx="15" ry="19"/>
+    <path d="M129 75v57m-30-47 30-10 30 10m-30 45-19 36m19-36 19 36M105 84l-15 42m64-42 15 42"/>
+    <path d="M109 88q20 13 40 0m-43 9q23 15 46 0m-44 10q21 14 42 0"/>
+    <path d="M271 47h47m-47 14h47m-47 14h30M271 135h47m-47 14h47m-47 14h30"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="17" fill="#383838">
+    <text x="339" y="66">Study notes</text><text x="339" y="155">Glossary</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" role="img" aria-labelledby="title desc"><title id="title">Bone remodeling</title><desc id="desc">Bone is living tissue. It is continually renewed as cells remove old material and build new material.</desc><style>
+           .traveler { offset-rotate: 0deg; animation: travel 5s linear infinite; }
+           .object { transform-box: fill-box; transform-origin: center; animation: breathe 4s ease-in-out infinite; }
+           .flap { transform-box: fill-box; transform-origin: left center; animation: flap 3s ease-in-out infinite; }
+           .plunger { animation: plunger 3.8s ease-in-out infinite; }
+           .accordion { transform-box: fill-box; transform-origin: right center; animation: accordion 4s ease-in-out infinite; }
+           .particle { animation: particle 3s ease-in-out infinite; }
+           text { paint-order: stroke; stroke: #262626; stroke-width: 3px; stroke-linejoin: round; }
+           @keyframes travel { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+           @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+           @keyframes flap { 0%,100% { transform: rotate(0); } 45% { transform: rotate(12deg); } }
+           @keyframes plunger { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-28px); } }
+           @keyframes accordion { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.92); } }
+           @keyframes particle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+           @media (prefers-reduced-motion: reduce) { .traveler, .object, .flap, .plunger, .accordion, .particle { animation: none; } }
+           </style><rect x="1" y="1" width="798" height="298" rx="13" fill="#262626" stroke="#a5a5a5" stroke-width="2"/><text x="36" y="35" fill="#e4e4e4" font-size="22" font-family="system-ui" font-weight="600">Bone remodeling</text><g transform="translate(40 48)"><path d="M10 105 H225 L238 115 L249 103 H467 L482 96 H709 V142 H10 Z" fill="#444" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 127 H709 M24 138 H690" fill="none" stroke="#777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 105 l16 13 14 -13 M308 104 l13 13 20 -13 M481 97 H708" fill="none" stroke="#a5a5a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 78 L345 31 L361 37 L301 91 Z" fill="#555" stroke="#e4e4e4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="317" y="23" width="52" height="20" rx="4" fill="#555" stroke="#a5a5a5" stroke-width="2"/><path d="M307 91 L324 103 M287 94 L280 104" fill="none" stroke="#a5a5a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="14" y="164" text-anchor="start" fill="#e4e4e4" font-size="14" font-family="system-ui">Worn surface</text><text x="347" y="16" text-anchor="middle" fill="#e4e4e4" font-size="14" font-family="system-ui">Repair crew</text><text x="705" y="163" text-anchor="end" fill="#e4e4e4" font-size="14" font-family="system-ui">Renewed surface</text><g style="offset-path:path('M21 115 H221 Q291 115 320 105 H478 L706 107');animation-delay:-0.0s" class="traveler"><circle r="5" fill="#fafafa" stroke="#888" stroke-width="2"/></g></g></svg>
