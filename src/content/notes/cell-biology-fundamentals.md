@@ -2,9 +2,18 @@
 title: "Cell biology fundamentals"
 description: "Organelles, membranes, and the basics of cellular transport."
 pubDate: 2026-12-15
-subject: "Biochemistry"
+subject: "Cells"
+subtopic: "Cell structure"
 tags: ["cells", "basics"]
 ---
+
+<figure class="note-figure">
+  <picture>
+    <source media="(max-width: 520px)" srcset="/assets/notes/cells/cell-biology-fundamentals.mobile.svg" />
+    <img src="/assets/notes/cells/cell-biology-fundamentals.svg" alt="Cell biology fundamentals analogy diagram" width="800" height="250" />
+  </picture>
+  <figcaption>A cell contains structures with specialized functions.</figcaption>
+</figure>
 
 ## Membranes
 
