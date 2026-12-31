@@ -1,24 +1,850 @@
 ---
+const paired = (names: string[]) => names.flatMap((n) => [`${n} (L)`, `${n} (R)`]);
+
+const fingerPhalanges = ["Index", "Middle", "Ring", "Little"].flatMap((f) =>
+  [`${f} proximal phalanx`, `${f} middle phalanx`, `${f} distal phalanx`],
+);
+const toePhalanges = ["Big toe proximal phalanx", "Big toe distal phalanx"].concat(
+  ["2nd toe", "3rd toe", "4th toe", "Little toe"].flatMap((t) =>
+    t.includes("Big")
+      ? []
+      : [`${t} proximal phalanx`, `${t} middle phalanx`, `${t} distal phalanx`],
+  ),
+);
+
+const BONE_GROUPS: { title: string; bones: string[] }[] = [
+  {
+    title: "Skull — cranium",
+    bones: ["Frontal", "Parietal (L)", "Parietal (R)", "Temporal (L)", "Temporal (R)", "Occipital", "Sphenoid", "Ethmoid"],
+  },
+  {
+    title: "Skull — face",
+    bones: [
+      "Maxilla (L)", "Maxilla (R)", "Zygomatic (L)", "Zygomatic (R)", "Nasal (L)", "Nasal (R)",
+      "Palatine (L)", "Palatine (R)", "Inferior nasal concha (L)", "Inferior nasal concha (R)",
+      "Vomer", "Lacrimal (L)", "Lacrimal (R)", "Mandible",
+    ],
+  },
+  {
+    title: "Ear bones & throat",
+    bones: paired(["Malleus", "Incus", "Stapes"]).concat(["Hyoid"]),
+  },
+  {
+    title: "Spine",
+    bones: [
+      "C1 — Atlas", "C2 — Axis", "C3", "C4", "C5", "C6", "C7",
+      ...Array.from({ length: 12 }, (_, i) => `T${i + 1}`),
+      ...Array.from({ length: 5 }, (_, i) => `L${i + 1}`),
+      "Sacrum", "Coccyx",
+    ],
+  },
+  {
+    title: "Rib cage",
+    bones: Array.from({ length: 12 }, (_, i) => `Rib ${i + 1} (L)`).flatMap((n, i) => [n, `Rib ${i + 1} (R)`]).concat(["Sternum"]),
+  },
+  {
+    title: "Shoulder girdle & arms",
+    bones: paired(["Clavicle", "Scapula", "Humerus", "Radius", "Ulna"]),
+  },
+  {
+    title: "Hands — wrist & palm (each side)",
+    bones: paired([
+      "Scaphoid", "Lunate", "Triquetrum", "Pisiform",
+      "Trapezium", "Trapezoid", "Capitate", "Hamate",
+      "Metacarpal I", "Metacarpal II", "Metacarpal III", "Metacarpal IV", "Metacarpal V",
+      "Thumb proximal phalanx", "Thumb distal phalanx",
+      ...fingerPhalanges,
+    ]),
+  },
+  {
+    title: "Pelvic girdle",
+    bones: paired(["Hip bone (ilium, ischium & pubis fused)"]),
+  },
+  {
+    title: "Legs & feet (each side)",
+    bones: paired([
+      "Femur", "Patella", "Tibia", "Fibula",
+      "Talus", "Calcaneus", "Navicular", "Cuboid",
+      "Medial cuneiform", "Intermediate cuneiform", "Lateral cuneiform",
+      "Metatarsal I", "Metatarsal II", "Metatarsal III", "Metatarsal IV", "Metatarsal V",
+      ...toePhalanges,
+    ]),
+  },
+];
+const BONE_TOTAL = BONE_GROUPS.reduce((sum, g) => sum + g.bones.length, 0);
 ---
 
-<div class="skeleton-viewer">
-  <canvas id="skeleton-canvas"></canvas>
-  <div id="skeleton-labels" class="labels-layer"></div>
+<div class="skeleton-wrap w-full">
+  <fieldset class="split-controls min-w-0 m-[0_0_0.85rem] p-[0.85rem_1rem_1rem] [border:1px_solid_var(--line)] rounded-[14px] [background:var(--bg)]" aria-describedby="section-help">
+    <legend class="view-legend p-[0_0.35rem] text-[color:var(--ink)] text-[length:0.95rem] font-bold">Model view</legend>
+    <p id="section-help" class="view-help m-[0_0_0.75rem] text-[color:var(--muted)] text-[length:0.82rem] leading-[1.45]">Choose the full skeleton or a vertical half.</p>
+    <div class="view-options grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2">
+      {([
+        { value: "full", label: "Full skeleton" },
+        { value: "left", label: "Left half" },
+        { value: "right", label: "Right half" },
+      ] as const).map(({ value, label }) => (
+        <label class="view-option relative min-w-0 cursor-pointer">
+          <input type="radio" name="skeleton-section" value={value} checked={value === "full"} />
+          <span class="view-choice flex items-center justify-center gap-[0.45rem] min-h-[3.1rem] p-[0.35rem_0.45rem] [border:1px_solid_var(--line)] rounded-[9px] [background:var(--surface-2)] text-[color:var(--ink)] text-[length:0.82rem] font-semibold leading-[1.25] [transition:background_160ms_ease,_border-color_160ms_ease]">
+            <svg viewBox="0 0 32 42" aria-hidden="true" class="view-icon w-[23px] h-[32px] [flex:0_0_auto]">
+              <path class:list={["body-half", { filled: value !== "left" }]}
+                d="M16 3a4 4 0 0 0 0 8v2l-6 2-5 13 3 1 5-10 1 8-2 11h3l1-11z" />
+              <path class:list={["body-half", { filled: value !== "right" }]}
+                d="M16 3a4 4 0 0 1 0 8v2l6 2 5 13-3 1-5-10-1 8 2 11h-3l-1-11z" />
+              {value !== "full" && <path class="section-line [fill:none] [stroke:currentColor] [stroke-width:1.3] [stroke-dasharray:2_2]" d="M16 1v40" />}
+            </svg>
+            <span>{label}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="skeleton-viewer relative w-full h-[28rem] rounded-[12px] overflow-hidden [background:#181818]">
+    <canvas id="skeleton-canvas"></canvas>
+
+    <aside id="bone-info" class="bone-info" hidden aria-live="polite">
+      <button id="bone-info-close" class="bone-info-close" type="button" aria-label="Close bone details">×</button>
+      <p class="bone-info-kicker m-[0_0_0.15rem] text-[length:0.72rem] font-bold text-[color:var(--accent)]">Bone</p>
+      <h3 id="bone-info-name">Bone name</h3>
+      <p id="bone-info-desc"></p>
+      <h4>Key highlights</h4>
+      <ul id="bone-info-facts"></ul>
+    </aside>
+
+    <p class="skeleton-hint absolute left-[50%] bottom-[0.6rem] [transform:translateX(-50%)] m-0 text-[length:0.72rem] text-[color:#9a9a9a] whitespace-nowrap pointer-events-none">Drag to rotate · Scroll to zoom · Click any bone</p>
+  </div>
+
+  <details class="all-bones mt-5 rounded-[12px] [background:var(--surface-2)] p-[0.9rem_1.15rem]">
+    <summary>All {BONE_TOTAL} bones by name — tap to expand</summary>
+    <div class="all-bones-grid grid gap-[1.25rem_2rem] grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] mt-4">
+      {BONE_GROUPS.map((g) => (
+        <div class="bone-group">
+          <h4>{g.title} · {g.bones.length}</h4>
+          <ol>
+            {g.bones.map((b) => <li>{b}</li>)}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </details>
 </div>
 
 <script>
   import * as THREE from "three";
+  import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+  import { tissueMaterial } from "../lib/anatomyMaterials";
 
-  const canvas = document.getElementById("skeleton-canvas");
-  const labelsLayer = document.getElementById("skeleton-labels");
+  type BoneInfo = { name: string; desc: string; facts: string[] };
+  const BONE_INFO: Record<string, BoneInfo> = {
+    skull: {
+      name: "Skull",
+      desc: "The bony case that protects the brain and forms the face. Its 22 bones are fused together at seam-like joints called sutures, which barely move.",
+      facts: [
+        "22 bones total: 8 forming the cranium (brain case) and 14 in the face",
+        "Shields the brain, eyes, and inner ear",
+        "The mandible (jaw) is the only movable bone",
+        "A baby's soft spot (fontanelle) closes by about age 2",
+      ],
+    },
+    femur: {
+      name: "Femur",
+      desc: "The thigh bone, running from your hip to your knee. It is the longest and strongest bone in the human body.",
+      facts: [
+        "Longest bone — about 48 cm (19 in) in adults",
+        "Strong enough to support roughly 30× your body weight",
+        "Its rounded head sits in the hip socket: a ball-and-socket joint for wide movement",
+        "The knee end works as a hinge with the tibia",
+      ],
+    },
+    humerus: {
+      name: "Humerus",
+      desc: "The upper-arm bone between your shoulder and elbow. It gives the arm its reach and anchors the muscles that move the forearm.",
+      facts: [
+        "Shoulder end is a ball-and-socket joint — the most mobile joint in the body",
+        "Elbow end is a hinge joint for bending and straightening",
+        "A major nerve (radial) runs in a groove along its back, which is why this break is checked carefully",
+      ],
+    },
+    tibia: {
+      name: "Tibia",
+      desc: "The shin bone — the main weight-bearing bone of the lower leg, running from knee to ankle.",
+      facts: [
+        "Second longest bone; carries about 85% of the leg's load (the thin fibula beside it carries the rest)",
+        "Its front edge sits just under the skin — that's your shin",
+        "Its lower end forms most of the ankle joint",
+      ],
+    },
+    ribcage: {
+      name: "Rib cage",
+      desc: "24 curved ribs in 12 pairs, joined to the spine at the back and the sternum (breastbone) at the front, forming a flexible protective cage.",
+      facts: [
+        "Shields the heart, lungs, and major blood vessels",
+        "Pairs 1–7 are 'true ribs' — they connect to the sternum directly",
+        "Breathing lifts the ribs up and out, making room for air",
+        "Pairs 11–12 are 'floating ribs' with no front attachment",
+      ],
+    },
+  };
+
+  // Info for every other modeled bone, generated per bone (the famous five
+  // above keep their hand-written entries).
+  function addInfo(id: string, name: string, desc: string, facts: string[]) {
+    BONE_INFO[id] = { name, desc, facts };
+  }
+  const sideName = (base: string, side: string) =>
+    side === "l" ? `${base} (L)` : `${base} (R)`;
+
+  // Vertebrae
+  addInfo("c1", "C1 — Atlas", "The first neck vertebra. It has no body of its own — it's a ring that holds up the skull, named after the Titan Atlas carrying the sky.",
+    ["Lets you nod 'yes'", "Supports the skull's weight", "No spinous process like the others"]);
+  addInfo("c2", "C2 — Axis", "The second neck vertebra. A peg (dens) on top of it acts as a pivot, letting the head rotate.",
+    ["Lets you shake your head 'no'", "The dens peg is the pivot point"]);
+  for (let i = 3; i <= 7; i++) {
+    addInfo(`c${i}`, `C${i} — Cervical vertebra`, `One of the seven neck vertebrae (C3–C7). Small bodies, but they carry the head and protect the spinal cord.`,
+      ["Smallest vertebrae — light duty up top", "Hole in each transverse process carries a neck artery"]);
+  }
+  for (let i = 1; i <= 12; i++) {
+    addInfo(`t${i}`, `T${i} — Thoracic vertebra`, `One of the twelve mid-back vertebrae. Each one has a facet where a rib attaches, forming the back of the rib cage.`,
+      ["Ribs attach here — T1 to T12 have rib joints", "Long sloping spinous processes point down"]);
+  }
+  for (let i = 1; i <= 5; i++) {
+    addInfo(`l${i}`, `L${i} — Lumbar vertebra`, `One of the five lower-back vertebrae. The largest vertebrae, built to carry most of the upper body's weight.`,
+      ["Big kidney-shaped bodies for load-bearing", "Short, blunt spinous processes"]);
+  }
+  addInfo("sacrum", "Sacrum", "A triangle of five fused vertebrae wedged between the hip bones. It transfers your upper body's weight to your pelvis and legs.",
+    ["Five vertebrae fused into one bone", "Four pairs of holes (foramina) for sacral nerves"]);
+  addInfo("coccyx", "Coccyx", "The tailbone — three to five tiny fused vertebrae at the very bottom of the spine, a leftover from our tailed ancestors.",
+    ["Anchor point for pelvic floor muscles", "Helps support you when sitting"]);
+  addInfo("sternum", "Sternum", "The flat breastbone at the front center of the chest. The top seven rib pairs connect to it through cartilage.",
+    ["Three parts: manubrium, body, and xiphoid tip", "A common site for bone-marrow sampling"]);
+  addInfo("hyoid", "Hyoid bone", "A small U-shaped bone in the throat — the only bone in the body that doesn't touch another bone.",
+    ["Anchors the tongue and throat muscles", "Floats in soft tissue, held by ligaments"]);
+
+  // Ribs (per pair, per side)
+  for (let i = 1; i <= 12; i++) {
+    const kind = i <= 7 ? "true rib" : i <= 10 ? "false rib" : "floating rib";
+    for (const side of ["l", "r"] as const) {
+      addInfo(`rib${i}-${side}`, sideName(`Rib ${i}`, side),
+        `One of 12 ${kind} pairs. It curves from the spine around to protect the heart and lungs.`,
+        i <= 7
+          ? ["Connects to the sternum through its own cartilage strip"]
+          : i <= 10
+            ? ["Its cartilage joins the rib above instead of the sternum"]
+            : ["No front attachment — its tip floats in muscle"]);
+    }
+  }
+
+  // Paired limb/girdle bones
+  const pairedInfo: [string, string, string, string[]][] = [
+    ["clavicle", "Clavicle", "The collarbone — an S-shaped strut linking the shoulder to the sternum.", ["First bone to harden before birth", "The most commonly fractured bone"]],
+    ["scapula", "Scapula", "The triangular shoulder blade on your back. Its socket (glenoid) is where the humerus ball sits.", ["Mostly muscle anchor — rides on the rib cage", "Lets the arm reach overhead"]],
+    ["hip", "Hip bone", "One half of the pelvis, fused from ilium, ischium, and pubis. Its deep socket receives the femur head.", ["Ilium = the broad fan on top", "Ischium = the part you sit on"]],
+    ["radius", "Radius", "The thumb-side forearm bone. It rotates around the ulna when you turn your palm up or down.", ["Wide at the wrist, pivots at the elbow", "Turning a doorknob uses this rotation"]],
+    ["ulna", "Ulna", "The pinky-side forearm bone. Its hooked top (olecranon) forms the point of your elbow — the stable hinge column.", ["Forms the elbow hinge with the humerus", "Thin and twisty at the wrist end"]],
+    ["patella", "Patella", "The kneecap — a small bone embedded in the thigh muscle tendon in front of the knee.", ["A sesamoid bone: grows inside a tendon", "Boosts the quadriceps' leverage by up to ~30%"]],
+    ["fibula", "Fibula", "The thin outer lower-leg bone. It carries little weight but anchors many calf muscles and forms the outer ankle bump.", ["Not part of the knee joint itself", "Its head sits just below the knee, outside"]],
+    ["mandible", "Mandible", "The jawbone — the strongest bone of the face and the only movable bone in the skull.", ["Holds the lower teeth", "Chewing muscles pull it up and sideways"]],
+  ];
+  for (const [id, base, desc, facts] of pairedInfo) {
+    if (id === "mandible") {
+      addInfo(id, base, desc, facts);
+    } else {
+      for (const side of ["l", "r"] as const) addInfo(`${id}-${side}`, sideName(base, side), desc, facts);
+    }
+  }
+  for (const side of ["l", "r"] as const) {
+    addInfo(`zygomatic-${side}`, sideName("Zygomatic bone", side), "The cheekbone. Its arch running back to the ear protects the side of the face and anchors chewing muscles.",
+      ["Forms the prominence of your cheek", "Its arch is a common cheek fracture site"]);
+    addInfo(`malleus-${side}`, sideName("Malleus", side), "The hammer-shaped first ear ossicle. It touches the eardrum and passes vibrations inward.",
+      ["One of three tiny ear bones that amplify hearing"]);
+    addInfo(`incus-${side}`, sideName("Incus", side), "The anvil-shaped middle ear ossicle, linking the malleus to the stapes.",
+      ["One of three tiny ear bones that amplify hearing"]);
+    addInfo(`stapes-${side}`, sideName("Stapes", side), "The stirrup-shaped third ear ossicle — at ~3 mm, the smallest bone in the body.",
+      ["Smallest bone in the body", "Pushes sound vibrations into the inner ear"]);
+  }
+
+  // Carpals (8 per wrist, same names both sides)
+  const carpals: [string, string, string, string[]][] = [
+    ["scaphoid", "Scaphoid", "Boat-shaped bone on the thumb side of the wrist — and the most commonly broken carpal.", ["Most fractured wrist bone (fall on outstretched hand)", "Its blood supply is fragile; healing is slow"]],
+    ["lunate", "Lunate", "Moon-shaped bone in the proximal wrist row, sitting between radius and capitate.", ["Often injured in wrist dislocations"]],
+    ["triquetrum", "Triquetrum", "Pyramid-shaped bone on the pinky side of the proximal wrist row.", ["Third most common wrist fracture"]],
+    ["pisiform", "Pisiform", "Pea-sized bone that sits in a tendon on the pinky side of the wrist.", ["A sesamoid bone, like the kneecap"]],
+    ["trapezium", "Trapezium", "Bone at the base of the thumb with a saddle surface — the joint that makes pinching possible.", ["Its saddle joint lets the thumb oppose fingers"]],
+    ["trapezoid", "Trapezoid", "Small wedge-shaped bone at the index-finger side of the distal wrist row.", ["Locks the index metacarpal in place"]],
+    ["capitate", "Capitate", "The largest carpal, centrally placed — the wrist's keystone linking hand to forearm.", ["Its rounded head sits in the lunate's cup"]],
+    ["hamate", "Hamate", "Distal wrist bone on the pinky side with a small hook that anchors wrist ligaments.", ["Its hook can pinch the ulnar nerve"]],
+  ];
+  for (const side of ["l", "r"] as const) {
+    for (const [id, base, desc, facts] of carpals) addInfo(`${id}-${side}`, sideName(base, side), desc, facts);
+  }
+
+  // Tarsals (7 per foot)
+  const tarsals: [string, string, string, string[]][] = [
+    ["talus", "Talus", "The ankle bone that sits between tibia and heel, transmitting all your weight into the foot.", ["No muscles attach to it — ligaments only", "Its dome forms most of the ankle joint"]],
+    ["calcaneus", "Calcaneus", "The heel bone — the largest tarsal, hit first when you land on your feet.", ["The Achilles tendon pulls on it", "Makes the heel you stand on"]],
+    ["navicular", "Navicular", "Boat-shaped bone on the inner ankle that helps form the foot arch.", ["A stress-fracture spot in athletes"]],
+    ["cuboid", "Cuboid", "Cube-shaped bone on the outer mid-foot that locks the arch sideways.", ["Groove underneath carries a tendon"]],
+    ["cuneiform-medial", "Medial cuneiform", "The largest of three wedge-shaped tarsals, on the big-toe side of the arch.", ["Part of the keystone arch of the foot"]],
+    ["cuneiform-intermediate", "Intermediate cuneiform", "The middle wedge tarsal, locking the mid-foot arch together.", ["Part of the keystone arch of the foot"]],
+    ["cuneiform-lateral", "Lateral cuneiform", "The outer wedge tarsal, next to the cuboid.", ["Part of the keystone arch of the foot"]],
+  ];
+  for (const side of ["l", "r"] as const) {
+    for (const [id, base, desc, facts] of tarsals) addInfo(`${id}-${side}`, sideName(base, side), desc, facts);
+  }
+
+  // Digits: metacarpal + phalanges grouped per finger/toe
+  const handDigits = ["thumb", "index", "middle", "ring", "little"] as const;
+  const fingerFacts: Record<string, string[]> = {
+    thumb: ["Only 2 phalanges (no middle segment)", "Saddle joint lets it oppose the other fingers — the grip that makes hands useful"],
+    index: ["3 phalanges: proximal, middle, distal", "Precision pointing and pinching"],
+    middle: ["Longest finger", "3 phalanges: proximal, middle, distal"],
+    ring: ["3 phalanges: proximal, middle, distal", "Often the least independent finger"],
+    little: ["Shortest finger, strongest grip base", "3 phalanges: proximal, middle, distal"],
+  };
+  for (const side of ["l", "r"] as const) {
+    for (const d of handDigits) {
+      addInfo(`hand-${d}-${side}`, sideName(d[0].toUpperCase() + d.slice(1) + " finger", side),
+        d === "thumb"
+          ? "Thumb ray: metacarpal plus proximal and distal phalanges, rotated for opposition."
+          : "Finger ray: metacarpal plus three phalanges (proximal, middle, distal) forming a hinge chain.",
+        fingerFacts[d]);
+    }
+    const toeNames = ["big-toe", "2nd-toe", "3rd-toe", "4th-toe", "little-toe"] as const;
+    for (const t of toeNames) {
+      const label = t.replace("-", " ");
+      addInfo(`foot-${t}-${side}`, sideName(label[0].toUpperCase() + label.slice(1), side),
+        t === "big-toe"
+          ? "Big toe ray: first metatarsal plus two thick phalanges — the push-off and balance toe."
+          : "Toe ray: metatarsal plus three small phalanges (proximal, middle, distal).",
+        t === "big-toe"
+          ? ["Two phalanges only — short and strong", "Carries much of your weight at push-off"]
+          : ["Three phalanges, shrinking toward the tip", "Curls to grip the ground"]);
+    }
+
+  }
+
+  const canvas = document.getElementById("skeleton-canvas") as HTMLCanvasElement | null;
   if (canvas) {
-    const container = canvas.parentElement;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const container = canvas.parentElement as HTMLElement;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+    let sectionMode = "full";
+    document.querySelectorAll<HTMLInputElement>('input[name="skeleton-section"]').forEach((input) => input.addEventListener("change", () => {
+      if (!input.checked) return;
+      sectionMode = input.value;
+      sectionPlane.normal.set(sectionMode === "right" ? -1 : 1, 0, 0);
+      renderer.clippingPlanes = sectionMode === "full" ? [] : [sectionPlane];
+      skeleton.rotation.y = 0;
+      camera.position.copy(HOME_POS);
+      controls.target.copy(HOME_TARGET);
+      camAnim = null;
+      selectBone(null);
+    }));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x181a1d);
+    scene.background = new THREE.Color(0x181818);
+
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(0, 0, 6);
-    camera.lookAt(0, 0, 0);
+    const HOME_POS = new THREE.Vector3(0, 0.35, 5.4);
+    const HOME_TARGET = new THREE.Vector3(0, 0.05, 0);
+    camera.position.copy(HOME_POS);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.copy(HOME_TARGET);
+    controls.enableDamping = true;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 9;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    scene.add(new THREE.HemisphereLight(0xfff6e8, 0x2a2a2a, 0.55));
+    const key = new THREE.DirectionalLight(0xfff2d8, 1.6);
+    key.position.set(3, 4, 4);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.7);
+    rim.position.set(-4, 2, -3);
+    scene.add(rim);
+
+    const skeleton = new THREE.Group();
+    scene.add(skeleton);
+
+    const ivory = tissueMaterial("bone", 0xe9e1cd);
+    const cartilageMat = new THREE.MeshStandardMaterial({ color: 0xbcbcbc, roughness: 0.45 });
+    const teethMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e4, roughness: 0.35 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 1 });
+    // Famous bones keep the normal ivory material; their yellow glow is a
+    // soft halo sprite behind the bone (added after the skeleton is built).
+    const glowMat = (_id: string) => ivory;
+
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+    // A long bone: shaft cylinder with knobby ends, between two points.
+    function longBone(a: THREE.Vector3, b: THREE.Vector3, r: number, mat: THREE.Material) {
+      const g = new THREE.Group();
+      const dir = b.clone().sub(a);
+      const len = dir.length();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 10), mat);
+      shaft.position.copy(a).add(b).multiplyScalar(0.5);
+      shaft.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
+      g.add(shaft);
+      for (const p of [a, b]) {
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(r * 1.55, 10, 8), mat);
+        knob.position.copy(p);
+        g.add(knob);
+      }
+      return g;
+    }
+
+    function ball(pos: THREE.Vector3, r: number, mat: THREE.Material, scale?: THREE.Vector3) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), mat);
+      m.position.copy(pos);
+      if (scale) m.scale.copy(scale);
+      return m;
+    }
+
+    const targets = new Map<string, THREE.Object3D[]>();
+    function registerTarget(id: string, obj: THREE.Object3D) {
+      obj.userData.boneId = id;
+      const arr = targets.get(id) ?? [];
+      arr.push(obj);
+      targets.set(id, arr);
+    }
+    function targetGroup(id: string) {
+      const g = new THREE.Group();
+      g.userData.boneId = id;
+      targets.set(id, [...(targets.get(id) ?? []), g]);
+      skeleton.add(g);
+      return g;
+    }
+
+    // Shaft without knobby ends (arches, clavicle segments, metacarpals...).
+    function shaft(a: THREE.Vector3, b: THREE.Vector3, r: number, mat: THREE.Material) {
+      const dir = b.clone().sub(a);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 8), mat);
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.normalize());
+      return m;
+    }
+
+    // --- Skull (clickable) ---
+    const skull = targetGroup("skull");
+    const skullMat = glowMat("skull");
+    skull.add(ball(V(0, 1.7, -0.03), 0.215, skullMat, V(0.87, 1.03, 0.98))); // cranium
+    skull.add(ball(V(0, 1.54, 0.04), 0.14, skullMat, V(0.92, 0.95, 0.9))); // mid-face
+    skull.add(ball(V(0, 1.47, 0.09), 0.105, skullMat, V(1.15, 0.75, 0.8))); // maxilla (upper jaw)
+    for (const sx of [-1, 1]) {
+      const sd = sx > 0 ? "l" : "r";
+      // Cheekbones + zygomatic arches running back to the ears
+      const cheek = ball(V(sx * 0.125, 1.535, 0.1), 0.045, skullMat, V(1, 0.75, 0.75));
+      skull.add(cheek);
+      registerTarget(`zygomatic-${sd}`, cheek);
+      skull.add(shaft(V(sx * 0.135, 1.54, 0.08), V(sx * 0.165, 1.56, -0.09), 0.013, skullMat));
+      // Eye sockets + ear holes (dark cavities)
+      skull.add(ball(V(sx * 0.07, 1.58, 0.175), 0.038, darkMat, V(1, 1.2, 0.35)));
+      skull.add(ball(V(sx * 0.178, 1.59, -0.02), 0.019, darkMat, V(0.35, 1, 1)));
+      // Ear ossicles (malleus, incus, stapes): three tiny bones inside the ear
+      for (const [oss, oy, oz, or2] of [
+        [`malleus-${sd}`, 1.592, -0.015, 0.013],
+        [`incus-${sd}`, 1.58, -0.028, 0.011],
+        [`stapes-${sd}`, 1.57, -0.04, 0.009],
+      ] as const) {
+        const ossMesh = ball(V(sx * 0.165, oy, oz), or2, skullMat);
+        skull.add(ossMesh);
+        registerTarget(oss, ossMesh);
+      }
+    }
+    skull.add(ball(V(0, 1.51, 0.185), 0.03, darkMat, V(0.7, 1.3, 0.3))); // nasal cavity
+    // Upper teeth: a curved row under the maxilla
+    for (let i = -3; i <= 3; i++) {
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.019, 0.03, 0.015), teethMat);
+      tooth.position.set(i * 0.022, 1.425 - Math.abs(i) * 0.002, 0.16 - Math.abs(i) * 0.007);
+      skull.add(tooth);
+    }
+    // Mandible (jaw): chin, body, and rising rami at the sides
+    const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.03, 8, 20, Math.PI), skullMat);
+    jaw.position.set(0, 1.42, 0.03);
+    jaw.rotation.set(0, 0, Math.PI);
+    jaw.scale.set(1, 0.75, 1);
+    skull.add(jaw);
+    registerTarget("mandible", jaw);
+    const chin = ball(V(0, 1.392, 0.115), 0.055, skullMat, V(1.25, 0.65, 0.6));
+    skull.add(chin);
+    registerTarget("mandible", chin);
+    for (const sx of [-1, 1]) {
+      const ramus = shaft(V(sx * 0.115, 1.42, -0.02), V(sx * 0.13, 1.53, -0.04), 0.017, skullMat);
+      skull.add(ramus);
+      registerTarget("mandible", ramus);
+    }
+    // Lower teeth
+    for (let i = -3; i <= 3; i++) {
+      const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.017, 0.024, 0.013), teethMat);
+      tooth.position.set(i * 0.02, 1.452, 0.145 - Math.abs(i) * 0.006);
+      skull.add(tooth);
+    }
+
+    // --- Spine (context): cervical (small) → thoracic → lumbar (large),
+    // each vertebra with a spinous process pointing back-down. ---
+    function vertebra(id: string, y: number, r: number, spinLen: number, tilt: number) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.045, 12), ivory);
+      body.position.set(0, y, -0.06);
+      body.scale.set(1.15, 1, 0.9);
+      g.add(body);
+      const spinous = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.022, spinLen), ivory);
+      spinous.position.set(0, y - spinLen * 0.18, -0.06 - r - spinLen / 2);
+      spinous.rotation.x = tilt;
+      g.add(spinous);
+      skeleton.add(g);
+      registerTarget(id, g);
+    }
+    for (let i = 0; i < 7; i++) vertebra(`c${i + 1}`, 1.28 + i * 0.03, 0.052, 0.07, -0.25); // cervical
+    for (let i = 0; i < 12; i++) vertebra(`t${i + 1}`, 0.44 + i * 0.068, 0.072, 0.11, -0.55); // thoracic
+    for (let i = 0; i < 5; i++) vertebra(`l${i + 1}`, 0.14 + i * 0.062, 0.09, 0.08, -0.15); // lumbar
+    // Sacrum: wide triangular wedge between the hips at the back
+    const sacrum = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.045, 0.24, 4), ivory);
+    sacrum.position.set(0, -0.03, -0.1);
+    sacrum.rotation.y = Math.PI / 4;
+    sacrum.scale.set(1, 1, 0.55);
+    skeleton.add(sacrum);
+    registerTarget("sacrum", sacrum);
+    // Coccyx (tailbone): small tip below the sacrum
+    const coccyx = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.13, 8), ivory);
+    coccyx.position.set(0, -0.19, -0.07);
+    coccyx.rotation.x = Math.PI - 0.25;
+    skeleton.add(coccyx);
+    registerTarget("coccyx", coccyx);
+    // Hyoid: the lone U-shaped bone floating in the throat (no joint)
+    const hyoid = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 8, 16, Math.PI * 1.3), ivory);
+    hyoid.position.set(0, 1.335, 0.1);
+    hyoid.rotation.set(1.2, 0, Math.PI * 0.85);
+    skeleton.add(hyoid);
+    registerTarget("hyoid", hyoid);
+
+    // --- Sternum (clickable): manubrium, body, xiphoid cartilage tip ---
+    const sternumGroup = new THREE.Group();
+    const manubrium = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.11, 0.032), ivory);
+    manubrium.position.set(0, 1.2, 0.255);
+    sternumGroup.add(manubrium);
+    const sternumBody = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.27, 0.03), ivory);
+    sternumBody.position.set(0, 1.0, 0.28);
+    sternumGroup.add(sternumBody);
+    const xiphoid = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.09, 8), cartilageMat);
+    xiphoid.position.set(0, 0.825, 0.27);
+    xiphoid.rotation.x = Math.PI;
+    sternumGroup.add(xiphoid);
+    skeleton.add(sternumGroup);
+    registerTarget("sternum", sternumGroup);
+
+    for (const s of [-1, 1]) {
+      const sd = s > 0 ? "l" : "r";
+      // Clavicle: gentle S-curve in two segments
+      const clavicle = new THREE.Group();
+      clavicle.add(shaft(V(0, 1.27, 0.17), V(s * 0.2, 1.305, 0.12), 0.022, ivory));
+      clavicle.add(shaft(V(s * 0.2, 1.305, 0.12), V(s * 0.4, 1.3, 0.02), 0.022, ivory));
+      skeleton.add(clavicle);
+      registerTarget(`clavicle-${sd}`, clavicle);
+      skeleton.add(ball(V(s * 0.42, 1.28, 0), 0.075, ivory)); // shoulder joint
+      // Scapula (shoulder blade): flattened triangle on the back of the ribs
+      const scapula = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 3), ivory);
+      scapula.position.set(s * 0.2, 1.05, -0.2);
+      scapula.scale.set(1, 1, 0.16);
+      scapula.rotation.set(Math.PI, s * 0.3, s * 0.12);
+      skeleton.add(scapula);
+      registerTarget(`scapula-${sd}`, scapula);
+    }
+
+    // --- Rib cage (clickable): 12 pairs of curved tubes from spine (back)
+    // around to sternum (front), sloping down; first 7 end in cartilage,
+    // last 2 pairs are short floating ribs. ---
+    const ribs = targetGroup("ribcage");
+    const ribMat = glowMat("ribcage");
+    const ribProfile = [0.27, 0.325, 0.365, 0.39, 0.4, 0.395, 0.37, 0.335, 0.295, 0.255, 0.21, 0.17];
+    for (let i = 0; i < 12; i++) {
+      const yBack = 1.23 - i * 0.062;
+      const yFront = yBack - 0.09 - i * 0.005;
+      const R = ribProfile[i];
+      const frontZ = 0.245 - i * 0.004;
+      const floating = i >= 10;
+      for (const s of [-1, 1]) {
+        const pts = [
+          V(s * 0.065, yBack, -0.13),
+          V(s * R * 0.72, yBack - 0.015, -0.14),
+          V(s * R, (yBack + yFront) / 2, -0.02),
+          V(s * R * 0.78, yFront + 0.01, frontZ * 0.72),
+        ];
+        if (!floating) pts.push(V(s * 0.045, yFront - 0.015, 0.265 - i * 0.004));
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const ribMesh = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 24, 0.018 - i * 0.0005, 8),
+          ribMat,
+        );
+        ribs.add(ribMesh);
+        registerTarget(`rib${i + 1}-${s > 0 ? "l" : "r"}`, ribMesh);
+        if (i < 7) {
+          // Costal cartilage: final segment from rib end to the sternum
+          const cartCurve = new THREE.CatmullRomCurve3([
+            V(s * R * 0.78, yFront + 0.01, frontZ * 0.72),
+            V(s * 0.045, yFront - 0.015, 0.265 - i * 0.004),
+          ]);
+          const cartMesh = new THREE.Mesh(new THREE.TubeGeometry(cartCurve, 8, 0.019, 8), cartilageMat);
+          ribs.add(cartMesh);
+          registerTarget(`rib${i + 1}-${s > 0 ? "l" : "r"}`, cartMesh);
+        }
+      }
+    }
+
+    // --- Pelvis (context): two ilium wings with crests, lower ring,
+    // hip sockets, and the pubic joint at the front. ---
+    for (const s of [-1, 1]) {
+      const hipSide = s > 0 ? "l" : "r";
+      const hipGroup = new THREE.Group();
+      const ilium = ball(V(s * 0.175, 0.1, -0.04), 0.24, ivory, V(1.05, 0.8, 0.4));
+      ilium.rotation.set(0.15, s * 0.35, s * -0.3);
+      hipGroup.add(ilium);
+      const crest = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.024, 8, 20, Math.PI), ivory);
+      crest.position.set(s * 0.175, 0.2, -0.04);
+      crest.scale.set(1, 0.65, 1);
+      crest.rotation.y = s * 0.3;
+      hipGroup.add(crest);
+      hipGroup.add(ball(V(s * 0.13, -0.17, -0.06), 0.045, ivory)); // sitting bone (ischial tuberosity)
+      skeleton.add(hipGroup);
+      registerTarget(`hip-${hipSide}`, hipGroup);
+      skeleton.add(ball(V(s * 0.185, -0.02, 0.01), 0.05, darkMat, V(0.4, 1, 1))); // hip socket cavity
+    }
+    const pelvicRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.04, 8, 24), ivory);
+    pelvicRing.position.set(0, -0.09, 0.01);
+    pelvicRing.rotation.x = Math.PI / 2 - 0.3;
+    pelvicRing.scale.set(1.15, 0.85, 1);
+    skeleton.add(pelvicRing);
+    const pubis = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.04), cartilageMat);
+    pubis.position.set(0, -0.05, 0.165);
+    skeleton.add(pubis);
+
+    // --- Arms: humerus (clickable), radius + ulna, detailed hand (context) ---
+    for (const s of [-1, 1]) {
+      const humerus = longBone(V(s * 0.42, 1.28, 0), V(s * 0.52, 0.8, 0), 0.045, glowMat("humerus"));
+      humerus.add(ball(V(s * 0.4, 1.31, 0), 0.072, glowMat("humerus"))); // head (ball of shoulder joint)
+      const trochlea = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 10), glowMat("humerus"));
+      trochlea.position.set(s * 0.52, 0.8, 0);
+      trochlea.rotation.z = Math.PI / 2; // elbow hinge spool
+      humerus.add(trochlea);
+      skeleton.add(humerus);
+      registerTarget("humerus", humerus);
+
+      const armSide = s > 0 ? "l" : "r";
+      // Ulna (inner, thicker at elbow) with olecranon beak; radius (outer, thicker at wrist)
+      const ulnaGroup = new THREE.Group();
+      ulnaGroup.add(longBone(V(s * 0.515, 0.8, -0.015), V(s * 0.55, 0.33, -0.015), 0.032, ivory));
+      ulnaGroup.add(ball(V(s * 0.515, 0.83, -0.04), 0.045, ivory, V(1, 0.85, 1)));
+      skeleton.add(ulnaGroup);
+      registerTarget(`ulna-${armSide}`, ulnaGroup);
+
+      const radiusGroup = new THREE.Group();
+      radiusGroup.add(longBone(V(s * 0.505, 0.79, 0.03), V(s * 0.575, 0.32, 0.03), 0.035, ivory));
+      radiusGroup.add(ball(V(s * 0.575, 0.32, 0.03), 0.05, ivory, V(1.15, 0.7, 1)));
+      skeleton.add(radiusGroup);
+      registerTarget(`radius-${armSide}`, radiusGroup);
+
+      // Wrist: 8 carpals in two rows of 4, named thumb-side → pinky-side
+      const proximalRow = ["scaphoid", "lunate", "triquetrum", "pisiform"];
+      const distalRow = ["trapezium", "trapezoid", "capitate", "hamate"];
+      for (let i = 0; i < 4; i++) {
+        const fromThumb = s > 0 ? i : 3 - i;
+        const prox = ball(V(s * (0.51 + i * 0.033), 0.29, -0.005), 0.03, ivory);
+        skeleton.add(prox);
+        registerTarget(`${proximalRow[fromThumb]}-${armSide}`, prox);
+        const dist = ball(V(s * (0.52 + i * 0.033), 0.24, 0.005), 0.028, ivory);
+        skeleton.add(dist);
+        registerTarget(`${distalRow[fromThumb]}-${armSide}`, dist);
+      }
+      // Finger rays: metacarpal + three phalanges grouped per finger
+      const fingerNames = ["index", "middle", "ring", "little"];
+      for (let f = 0; f < 4; f++) {
+        const digit = new THREE.Group();
+        const baseX = s * (0.515 + f * 0.032);
+        digit.add(shaft(V(baseX, 0.22, 0), V(baseX + s * (f - 1.5) * 0.01, 0.1, 0), 0.013, ivory));
+        let [px, py] = [baseX + s * (f - 1.5) * 0.01, 0.1];
+        for (const len of [0.075, 0.06, 0.045]) {
+          const nx = px + s * (f - 1.5) * 0.012;
+          const ny = py - len;
+          digit.add(longBone(V(px, py, 0), V(nx, ny, 0), 0.0115, ivory));
+          px = nx;
+          py = ny;
+        }
+        skeleton.add(digit);
+        registerTarget(`hand-${fingerNames[f]}-${armSide}`, digit);
+      }
+      // Thumb ray: metacarpal + two phalanges angled out
+      const thumb = new THREE.Group();
+      thumb.add(longBone(V(s * 0.61, 0.24, 0.02), V(s * 0.645, 0.17, 0.03), 0.016, ivory));
+      thumb.add(longBone(V(s * 0.645, 0.17, 0.03), V(s * 0.665, 0.105, 0.035), 0.014, ivory));
+      thumb.add(longBone(V(s * 0.665, 0.105, 0.035), V(s * 0.675, 0.05, 0.038), 0.012, ivory));
+      skeleton.add(thumb);
+      registerTarget(`hand-thumb-${armSide}`, thumb);
+    }
+
+    // --- Legs: femur + tibia (clickable), fibula + detailed foot (context) ---
+    // Legs angle inward from hips to knees (anatomical angle), feet close together.
+    for (const s of [-1, 1]) {
+      const femur = longBone(V(s * 0.17, -0.02, 0), V(s * 0.115, -0.8, 0), 0.058, glowMat("femur"));
+      // Ball head (toward midline), neck, greater trochanter, knee condyles
+      femur.add(ball(V(s * 0.135, 0.005, 0), 0.068, glowMat("femur")));
+      femur.add(shaft(V(s * 0.135, 0.005, 0), V(s * 0.18, -0.03, 0), 0.048, glowMat("femur")));
+      femur.add(ball(V(s * 0.2, 0.02, -0.01), 0.065, glowMat("femur"), V(1, 1.15, 1)));
+      for (const off of [-0.045, 0.045]) {
+        femur.add(ball(V(s * 0.115 + off, -0.82, -0.03), 0.05, glowMat("femur")));
+      }
+      skeleton.add(femur);
+      registerTarget("femur", femur);
+
+      const tibia = longBone(V(s * 0.115, -0.8, 0), V(s * 0.125, -1.52, 0.01), 0.047, glowMat("tibia"));
+      // Plateau at the knee, shin tuberosity, inner ankle bump (medial malleolus)
+      const plateau = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.055, 12), glowMat("tibia"));
+      plateau.position.set(s * 0.115, -0.79, 0);
+      plateau.scale.set(1.1, 1, 0.85);
+      tibia.add(plateau);
+      tibia.add(ball(V(s * 0.115, -0.92, 0.055), 0.034, glowMat("tibia")));
+      tibia.add(ball(V(s * 0.09, -1.5, 0), 0.04, glowMat("tibia")));
+      skeleton.add(tibia);
+      registerTarget("tibia", tibia);
+
+      const legSide = s > 0 ? "l" : "r";
+      // Fibula: head at the knee, thin shaft down the outer side
+      const fibulaGroup = new THREE.Group();
+      fibulaGroup.add(ball(V(s * 0.175, -0.84, -0.03), 0.038, ivory));
+      fibulaGroup.add(longBone(V(s * 0.175, -0.84, -0.03), V(s * 0.17, -1.52, -0.02), 0.022, ivory));
+      fibulaGroup.add(ball(V(s * 0.16, -1.52, -0.02), 0.035, ivory)); // outer ankle bump
+      skeleton.add(fibulaGroup);
+      registerTarget(`fibula-${legSide}`, fibulaGroup);
+      const kneecap = ball(V(s * 0.115, -0.8, 0.075), 0.052, ivory, V(1, 1.15, 0.55));
+      skeleton.add(kneecap);
+      registerTarget(`patella-${legSide}`, kneecap);
+
+      // Foot: talus + heel, remaining tarsals, metatarsals, segmented toes
+      const tarsalSpots: [string, THREE.Vector3, number, THREE.Vector3?][] = [
+        ["talus", V(s * 0.125, -1.5, 0.01), 0.052],
+        ["calcaneus", V(s * 0.125, -1.57, -0.05), 0.062, V(0.9, 0.8, 1.35)],
+        ["navicular", V(s * 0.125, -1.56, 0.055), 0.042],
+        ["cuboid", V(s * 0.165, -1.565, 0.045), 0.038],
+        ["cuneiform-medial", V(s * 0.095, -1.565, 0.09), 0.033],
+        ["cuneiform-intermediate", V(s * 0.127, -1.565, 0.09), 0.033],
+        ["cuneiform-lateral", V(s * 0.159, -1.565, 0.09), 0.033],
+      ];
+      for (const [tid, tpos, tr, tscale] of tarsalSpots) {
+        const tm = ball(tpos, tr, ivory, tscale);
+        skeleton.add(tm);
+        registerTarget(`${tid}-${legSide}`, tm);
+      }
+      const toeNames = ["2nd-toe", "3rd-toe", "4th-toe", "little-toe"];
+      for (let f = 0; f < 4; f++) {
+        const toeGroup = new THREE.Group();
+        // Lesser toes sit beside the big toe (medial → lateral), mirrored per foot,
+        // so all five toes are distinct: big, 2nd, 3rd, 4th, little.
+        const fx = s * 0.125 + s * (-0.019 + f * 0.036);
+        toeGroup.add(shaft(V(fx, -1.575, 0.07), V(fx * 1.02, -1.585, 0.21), 0.014, ivory));
+        let [px, py, pz] = [fx * 1.02, -1.585, 0.21];
+        for (const len of [0.045, 0.035, 0.028]) {
+          const nz = pz + len;
+          toeGroup.add(longBone(V(px, py, pz), V(px, py + 0.004, nz), 0.011, ivory));
+          pz = nz;
+        }
+        skeleton.add(toeGroup);
+        registerTarget(`foot-${toeNames[f]}-${legSide}`, toeGroup);
+      }
+      // Big toe: metatarsal + two thick segments, on the inner side
+      const bigToe = new THREE.Group();
+      bigToe.add(shaft(V(s * 0.125 - s * 0.055, -1.575, 0.07), V(s * 0.125 - s * 0.058, -1.585, 0.2), 0.017, ivory));
+      bigToe.add(longBone(V(s * 0.125 - s * 0.058, -1.585, 0.2), V(s * 0.125 - s * 0.06, -1.588, 0.27), 0.016, ivory));
+      bigToe.add(longBone(V(s * 0.125 - s * 0.06, -1.588, 0.27), V(s * 0.125 - s * 0.062, -1.59, 0.325), 0.014, ivory));
+      skeleton.add(bigToe);
+      registerTarget(`foot-big-toe-${legSide}`, bigToe);
+    }
+
+    // Soft yellow halo behind each famous bone (radial-gradient sprite,
+    // like a glowing marker on a map) — the bone itself stays ivory.
+    const haloCanvas = document.createElement("canvas");
+    haloCanvas.width = haloCanvas.height = 128;
+    const hctx = haloCanvas.getContext("2d")!;
+    const grad = hctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    // Solid dot at the center (the click target), fading out to a small halo.
+    grad.addColorStop(0, "rgba(255, 222, 89, 1)");
+    grad.addColorStop(0.1, "rgba(255, 205, 40, 1)");
+    grad.addColorStop(0.22, "rgba(255, 190, 30, 0.5)");
+    grad.addColorStop(0.5, "rgba(255, 170, 0, 0.16)");
+    grad.addColorStop(1, "rgba(255, 170, 0, 0)");
+    hctx.fillStyle = grad;
+    hctx.fillRect(0, 0, 128, 128);
+    const haloTex = new THREE.CanvasTexture(haloCanvas);
+    const haloScales: Record<string, number> = {
+      skull: 0.34,
+      ribcage: 0.55,
+      humerus: 0.3,
+      femur: 0.36,
+      tibia: 0.32,
+    };
+    // Solid dot texture: the always-visible click target at each bone's center.
+    const dotCanvas = document.createElement("canvas");
+    dotCanvas.width = dotCanvas.height = 64;
+    const dctx = dotCanvas.getContext("2d")!;
+    const dgrad = dctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    dgrad.addColorStop(0, "rgba(255, 214, 64, 1)");
+    dgrad.addColorStop(0.82, "rgba(255, 196, 0, 1)");
+    dgrad.addColorStop(1, "rgba(255, 196, 0, 0)");
+    dctx.fillStyle = dgrad;
+    dctx.fillRect(0, 0, 64, 64);
+    const dotTex = new THREE.CanvasTexture(dotCanvas);
+
+    // One halo+dot marker per bone instance. Famous paired bones (femur,
+    // humerus, tibia) get a marker per side; multi-part bones (a rib plus
+    // its cartilage, the mandible parts) share one marker at their combined
+    // center. Marker base size comes from the bone's bounding box, so small
+    // bones get small markers.
+    const FAMOUS_PAIRED = new Set(["femur", "humerus", "tibia"]);
+    const halos: { id: string; sprite: THREE.Sprite; dot: THREE.Sprite; base: number }[] = [];
+    for (const [id, groups] of targets) {
+      const units: THREE.Object3D[][] = FAMOUS_PAIRED.has(id)
+        ? groups.map((g) => [g])
+        : [groups];
+      for (const parts of units) {
+        const box = new THREE.Box3();
+        for (const g of parts) box.expandByObject(g);
+        const center = box.getCenter(new THREE.Vector3());
+        const sizeLen = box.getSize(new THREE.Vector3()).length();
+        const sprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: haloTex,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            opacity: 0.7,
+          }),
+        );
+        const base =
+          haloScales[id] ??
+          THREE.MathUtils.clamp(sizeLen * 0.55, 0.12, 0.5);
+        sprite.scale.set(base, base, 1);
+        sprite.position.copy(center);
+        skeleton.add(sprite);
+
+        // Solid dot: floated just in front of the bone surface each frame
+        // (see animate), so it stays visible without showing through others.
+        const dot = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: dotTex,
+            transparent: true,
+            depthWrite: false,
+            opacity: 1,
+          }),
+        );
+        dot.position.copy(center);
+        const dotSize = base * 0.34;
+        dot.scale.set(dotSize, dotSize, 1);
+        skeleton.add(dot);
+
+        halos.push({ id, sprite, dot, base });
+      }
+    }
+    const HOME_DIST = HOME_POS.distanceTo(HOME_TARGET);
 
     function resize() {
       const w = container.clientWidth || 320;
@@ -29,131 +855,233 @@
     }
     resize();
     window.addEventListener("resize", resize);
+    new ResizeObserver(resize).observe(container);
 
-    // Build a simple humanoid bone hierarchy.
-    const root = new THREE.Bone(); root.name = "Root";
-    const spine = new THREE.Bone(); spine.name = "Spine"; spine.position.y = 1;
-    const neck = new THREE.Bone(); neck.name = "Neck"; neck.position.y = 1.2;
-    const head = new THREE.Bone(); head.name = "Head"; head.position.y = 0.8;
-    const lShoulder = new THREE.Bone(); lShoulder.name = "Left Shoulder"; lShoulder.position.x = -0.6;
-    const lArm = new THREE.Bone(); lArm.name = "Left Arm"; lArm.position.x = -0.8;
-    const lHand = new THREE.Bone(); lHand.name = "Left Hand"; lHand.position.x = -0.7;
-    const rShoulder = new THREE.Bone(); rShoulder.name = "Right Shoulder"; rShoulder.position.x = 0.6;
-    const rArm = new THREE.Bone(); rArm.name = "Right Arm"; rArm.position.x = 0.8;
-    const rHand = new THREE.Bone(); rHand.name = "Right Hand"; rHand.position.x = 0.7;
-    const lHip = new THREE.Bone(); lHip.name = "Left Hip"; lHip.position.x = -0.4; lHip.position.y = -1;
-    const lLeg = new THREE.Bone(); lLeg.name = "Left Leg"; lLeg.position.y = -1;
-    const lFoot = new THREE.Bone(); lFoot.name = "Left Foot"; lFoot.position.y = -0.8;
-    const rHip = new THREE.Bone(); rHip.name = "Right Hip"; rHip.position.x = 0.4; rHip.position.y = -1;
-    const rLeg = new THREE.Bone(); rLeg.name = "Right Leg"; rLeg.position.y = -1;
-    const rFoot = new THREE.Bone(); rFoot.name = "Right Foot"; rFoot.position.y = -0.8;
+    // --- Selection + camera zoom ---
+    const infoPanel = document.getElementById("bone-info") as HTMLElement | null;
+    const infoName = document.getElementById("bone-info-name");
+    const infoDesc = document.getElementById("bone-info-desc");
+    const infoFacts = document.getElementById("bone-info-facts");
 
-    root.add(spine);
-    spine.add(neck); neck.add(head);
-    spine.add(lShoulder); lShoulder.add(lArm); lArm.add(lHand);
-    spine.add(rShoulder); rShoulder.add(rArm); rArm.add(rHand);
-    root.add(lHip); lHip.add(lLeg); lLeg.add(lFoot);
-    root.add(rHip); rHip.add(rLeg); rLeg.add(rFoot);
+    let selectedId: string | null = null;
+    // Quiz hooks: while a quiz runs, clicks go to the quiz (not the info
+    // panel/zoom), and a highlighted bone pulses gold.
+    let quizLock = false;
+    let quizHighlightId: string | null = null;
+    const hiddenBones = new Set<string>();
 
-    scene.add(root);
-    const helper = new THREE.SkeletonHelper(root);
-    scene.add(helper);
-
-    const bones = [root, spine, neck, head, lShoulder, lArm, lHand, rShoulder, rArm, rHand, lHip, lLeg, lFoot, rHip, rLeg, rFoot];
-
-    // Add bone-shaped cylinders between each bone and its parent.
-    const boneMat = new THREE.MeshBasicMaterial({ color: 0xe8e8e8 });
-    for (const bone of bones) {
-      if (!bone.parent || bone.parent === scene) continue;
-      const len = bone.position.length();
-      if (len < 0.01) continue;
-      const cyl = new THREE.CylinderGeometry(0.06, 0.06, len, 8);
-      const mesh = new THREE.Mesh(cyl, boneMat);
-      mesh.position.copy(bone.position).multiplyScalar(0.5);
-      const dir = bone.position.clone().normalize();
-      const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      mesh.quaternion.copy(quat);
-      bone.parent.add(mesh);
-    }
-
-    const labels = bones.map((bone) => {
-      const el = document.createElement("div");
-      el.className = "bone-label";
-      el.textContent = bone.name;
-      labelsLayer.appendChild(el);
-      return { bone, el };
-    });
-
-    function readControls() {
-      if (!container) return { paused: false, speed: 1, showLabels: true };
-      return {
-        paused: container.dataset.paused === "true",
-        speed: Math.max(0.1, parseFloat(container.dataset.speed || "1") || 1),
-        showLabels: container.dataset.showLabels !== "false",
-      };
-    }
-
-    function updateLabels(show: boolean) {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      renderer.setSize(w, h);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-
-      for (const { bone, el } of labels) {
-        const pos = new THREE.Vector3();
-        bone.getWorldPosition(pos);
-        pos.project(camera);
-        const x = (pos.x * 0.5 + 0.5) * w;
-        const y = (pos.y * -0.5 + 0.5) * h;
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-        el.style.opacity = pos.z > 1 ? "0" : "1";
-        el.style.display = show ? "" : "none";
+    function setBoneVisible(id: string, visible: boolean) {
+      if (visible) hiddenBones.delete(id);
+      else hiddenBones.add(id);
+      for (const g of targets.get(id) ?? []) g.visible = visible;
+      for (const h of halos) {
+        if (h.id === id) {
+          h.sprite.visible = visible;
+          h.dot.visible = visible;
+        }
       }
     }
 
+    function resetHiddenBones() {
+      for (const id of [...hiddenBones]) setBoneVisible(id, true);
+      hiddenBones.clear();
+    }
+    let camAnim: {
+      t: number;
+      fromPos: THREE.Vector3;
+      toPos: THREE.Vector3;
+      fromTarget: THREE.Vector3;
+      toTarget: THREE.Vector3;
+    } | null = null;
+
+    function flyTo(pos: THREE.Vector3, target: THREE.Vector3) {
+      camAnim = {
+        t: 0,
+        fromPos: camera.position.clone(),
+        toPos: pos.clone(),
+        fromTarget: controls.target.clone(),
+        toTarget: target.clone(),
+      };
+    }
+
+    function selectBone(id: string | null) {
+      selectedId = id;
+      window.dispatchEvent(
+        new CustomEvent("somlyt:bone-selected", {
+          detail: {
+            subject: "bones",
+            id,
+            name: id ? (BONE_INFO[id]?.name ?? null) : null,
+            fact: id ? (BONE_INFO[id]?.facts?.[0] ?? null) : null,
+          },
+        }),
+      );
+      if (quizLock) return;
+      if (!id || !BONE_INFO[id]) {
+        if (infoPanel) infoPanel.hidden = true;
+        flyTo(HOME_POS, HOME_TARGET);
+        return;
+      }
+      const info = BONE_INFO[id];
+      if (infoPanel) infoPanel.hidden = false;
+      if (infoName) infoName.textContent = info.name;
+      if (infoDesc) infoDesc.textContent = info.desc;
+      if (infoFacts)
+        infoFacts.innerHTML = info.facts.map((f) => `<li>${f}</li>`).join("");
+
+      // Frame the single bone instance nearest the camera's view axis
+      // (e.g. one femur, not the pair), so the zoom lands on the bone.
+      const ray = new THREE.Ray(
+        camera.position.clone(),
+        controls.target.clone().sub(camera.position).normalize(),
+      );
+      let bestBox: THREE.Box3 | null = null;
+      let bestScore = Infinity;
+      for (const g of targets.get(id) ?? []) {
+        const b = new THREE.Box3().setFromObject(g);
+        const c = b.getCenter(new THREE.Vector3());
+        const score = ray.distanceToPoint(c);
+        if (score < bestScore) {
+          bestScore = score;
+          bestBox = b;
+        }
+      }
+      if (!bestBox) return;
+      const center = bestBox.getCenter(new THREE.Vector3());
+      const size = bestBox.getSize(new THREE.Vector3()).length();
+      const dir = camera.position.clone().sub(controls.target).normalize();
+      const dist = THREE.MathUtils.clamp(size * 3.4, 1.5, 5);
+      flyTo(center.clone().add(dir.multiplyScalar(dist)), center);
+    }
+
+    window.addEventListener("somlyt:quiz-start", (e) => {
+      if ((e as CustomEvent).detail?.subject === "bones") {
+        quizLock = true;
+        resetHiddenBones();
+      }
+    });
+    window.addEventListener("somlyt:quiz-end", (e) => {
+      if ((e as CustomEvent).detail?.subject === "bones") {
+        quizLock = false;
+        quizHighlightId = null;
+        resetHiddenBones();
+        selectBone(null);
+      }
+    });
+    window.addEventListener("somlyt:highlight-bone", (e) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.subject === "bones") quizHighlightId = d.id ?? null;
+    });
+    window.addEventListener("somlyt:bone-visibility", (e) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.subject !== "bones") return;
+      if (d.id === "all") {
+        resetHiddenBones();
+        return;
+      }
+      if (typeof d.id === "string") setBoneVisible(d.id, !!d.visible);
+    });
+
+    document.getElementById("bone-info-close")?.addEventListener("click", () => selectBone(null));
+
+    // Click (not drag) picking
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downAt: { x: number; y: number } | null = null;
+    canvas.addEventListener("pointerdown", (e) => {
+      downAt = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!downAt) return;
+      const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+      downAt = null;
+      if (moved > 6) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, camera);
+      const pool: THREE.Object3D[] = [];
+      for (const [id, groups] of targets.entries()) {
+        if (hiddenBones.has(id)) continue;
+        pool.push(...groups);
+      }
+      const hits = raycaster.intersectObjects(pool, true)
+        .filter((hit) => sectionMode === "full" || sectionPlane.distanceToPoint(hit.point) >= 0);
+      if (!hits.length) return;
+      let obj: THREE.Object3D | null = hits[0].object;
+      while (obj && !obj.userData.boneId) obj = obj.parent;
+      if (obj?.userData.boneId) selectBone(obj.userData.boneId);
+    });
+
+    const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      const c = readControls();
-      if (!c.paused) root.rotation.y += 0.005 * c.speed;
-      updateLabels(c.showLabels);
+      const t = clock.getElapsedTime();
+
+      // Zoom-aware markers: as the camera moves closer, each marker's world
+      // size shrinks faster than perspective grows it, so on screen the glow
+      // gradually becomes a small dot on its own bone. When a bone is
+      // selected (or the user zooms in manually), markers far from the focus
+      // fade away, leaving the selected bone's dot specific and clear.
+      const camDist = camera.position.distanceTo(controls.target);
+      const focus = selectedId || quizHighlightId
+        ? 1
+        : THREE.MathUtils.clamp((3.4 - camDist) / 2.2, 0, 1);
+      const tmpWorld = new THREE.Vector3();
+      const tmpDir = new THREE.Vector3();
+      const tmpDot = new THREE.Vector3();
+      for (const h of halos) {
+        const sel = selectedId === h.id || quizHighlightId === h.id;
+        h.sprite.getWorldPosition(tmpWorld);
+        const sectionVisible = sectionMode === "full" || sectionPlane.distanceToPoint(tmpWorld) >= 0;
+        h.sprite.visible = sectionVisible && !hiddenBones.has(h.id);
+        h.dot.visible = sectionVisible && !hiddenBones.has(h.id);
+        const dCam = camera.position.distanceTo(tmpWorld);
+        const dTarget = controls.target.distanceTo(tmpWorld);
+        // World-size shrink factor: <1 as the camera approaches this marker.
+        const shrink = Math.pow(
+          THREE.MathUtils.clamp(dCam / HOME_DIST, 0.16, 1),
+          1.3,
+        );
+        const s = h.base * shrink * (sel ? 1.3 : 1) * (1 + 0.08 * Math.sin(t * 3));
+        h.sprite.scale.set(s, s, 1);
+
+        const vis = sel
+          ? 1
+          : 1 - focus * 0.78 * Math.min(1, dTarget / 2.2);
+        (h.sprite.material as THREE.SpriteMaterial).opacity =
+          (sel ? 0.9 : 0.5 + 0.12 * Math.sin(t * 3)) * vis;
+
+        const ds =
+          h.base * 0.34 * shrink * (sel ? 1.25 : 1) * (1 + 0.05 * Math.sin(t * 3));
+        h.dot.scale.set(ds, ds, 1);
+        (h.dot.material as THREE.SpriteMaterial).opacity = sel
+          ? 1
+          : Math.max(0.12, vis);
+        // Float the dot just in front of the bone surface facing the camera.
+        tmpDir.copy(camera.position).sub(tmpWorld).normalize();
+        tmpDot.copy(tmpWorld).add(tmpDir.multiplyScalar(h.base * 0.22));
+        h.dot.position.copy(skeleton.worldToLocal(tmpDot));
+      }
+
+      if (!selectedId && !quizLock && sectionMode === "full") skeleton.rotation.y += 0.004;
+
+      if (camAnim) {
+        camAnim.t += 0.022;
+        const k = Math.min(1, camAnim.t);
+        const e = k * k * (3 - 2 * k); // smoothstep
+        camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, e);
+        controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, e);
+        if (k >= 1) camAnim = null;
+      }
+
+      controls.update();
       renderer.render(scene, camera);
     }
     animate();
   }
 </script>
 
-<style>
-  .skeleton-viewer {
-    position: relative;
-    width: 100%;
-    height: 28rem;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--surface-2);
-  }
 
-  #skeleton-canvas {
-    width: 100%;
-    height: 100%;
-  }
-
-  .labels-layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .bone-label {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    font-size: 0.7rem;
-    color: var(--brand);
-    background: rgba(0, 0, 0, 0.5);
-    padding: 0.1rem 0.3rem;
-    border-radius: 0.3rem;
-    white-space: nowrap;
-  }
-</style>
