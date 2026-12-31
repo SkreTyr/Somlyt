@@ -101,40 +101,26 @@ export const InteractiveGradient = ({
       className={cn(
         `relative grid place-content-center place-items-center text-center
         border transition-all duration-300
-        interactive-gradient-card text-foreground`,
+        text-foreground w-[var(--card-width)] h-[var(--card-height)]
+        rounded-[var(--card-radius)] [background:var(--card-background)]
+        before:absolute before:inset-0 before:size-full before:-z-[1]
+        before:rounded-[var(--card-radius)] before:border-[0.155rem] before:border-transparent
+        before:[background:var(--gradient-border)_border-box]
+        before:[-webkit-mask:linear-gradient(#fff_0_0)_padding-box,linear-gradient(#fff_0_0)]
+        before:[-webkit-mask-composite:destination-out] before:[mask-composite:exclude]`,
         backgroundColor || 'bg-white dark:bg-black',
         className
       )}
       style={{
-        ...getBackgroundStyle(), // This handles the radial glow overlay
         ...getBorderStyle(),
-        width,
-        height,
-        borderRadius,
-      }}
+        "--card-background": getBackgroundStyle().background,
+        "--card-width": width || "auto",
+        "--card-height": height || "auto",
+        "--card-radius": borderRadius,
+      } as React.CSSProperties}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
-      {/* Gradient border */}
-      <style>
-        {`
-          .interactive-gradient-card::before {
-            position: absolute;
-            content: "";
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: ${borderRadius};
-            z-index: -1;
-            border: 0.155rem solid transparent;
-            background: var(--gradient-border) border-box;
-            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: destination-out;
-            mask-composite: exclude;
-          }
-        `}
-      </style>
       {children}
     </div>
   );

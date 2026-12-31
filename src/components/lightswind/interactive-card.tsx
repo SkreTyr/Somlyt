@@ -60,29 +60,24 @@ export const InteractiveCard = ({
       onPointerMove={handlePointerMove}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      style={{
-        perspective: 1000,
-        borderRadius,
-      }}
-      className="relative w-[320px] max-w-full aspect-[17/21] isolate"
+      style={{ "--card-radius": borderRadius } as React.CSSProperties}
+      className="relative w-[320px] max-w-full aspect-[17/21] isolate perspective-[1000px] rounded-[var(--card-radius)]"
     >
       <motion.div
         style={{
           rotateX: rotateXTrans,
           rotateY: rotateYTrans,
-          transformStyle: "preserve-3d",
           transition: `transform ${transitionDuration}s ${transitionEasing}`,
         }}
-        className="w-full h-full rounded-xl overflow-hidden border shadow-lg"
+        className="w-full h-full rounded-xl overflow-hidden border shadow-lg [transform-style:preserve-3d]"
       >
         {/* Background Interactive Layer */}
         <motion.div
-          className="absolute inset-0 rounded-xl z-0"
+          className="absolute inset-0 rounded-xl z-0 pointer-events-none"
           style={{
             background: interactiveBackground,
             transition: `opacity ${transitionDuration}s ${transitionEasing}`,
             opacity: isHovered ? 0.6 : 0,
-            pointerEvents: "none",
           }}
         />
 
@@ -91,17 +86,12 @@ export const InteractiveCard = ({
           // Use cn to combine your custom className with the Tailwind background class
           // You can also add dark mode classes here
           className={cn(
-            "relative z-10 w-full h-full",
+            "relative z-10 w-full h-full rounded-[var(--card-radius)]",
             tailwindBgClass, // <--- Apply the Tailwind background class here
             className, // Existing class for outer styling
             // Example: Add a default text color for contrast
             "text-foreground"
           )}
-          style={{
-            borderRadius, // Keep borderRadius from props
-            // Remove the direct backgroundColor style application
-            // as it's now handled by Tailwind classes
-          }}
         >
           {children}
         </div>

@@ -372,8 +372,7 @@ export const WoofyHoverImage: React.FC<WoofyHoverImageProps> = ({
       <img
         src={src}
         alt={alt}
-        className="w-full h-full object-cover pointer-events-none"
-        style={{ position: "relative", zIndex: 0 }}
+        className="relative z-0 w-full h-full object-cover pointer-events-none"
       />
       <canvas
         ref={canvasRef}

@@ -241,8 +241,7 @@ const CollapsibleContent = React.forwardRef<
           animate="open"
           exit="closed"
           variants={variants}
-          style={{ overflow: "hidden" }} // Crucial for a smooth height animation
-          className={cn(className)}
+          className={cn("overflow-hidden", className)}
           data-state={open ? "open" : "closed"}
           {...(props as React.ComponentProps<typeof motion.div>)}
         >

@@ -203,7 +203,7 @@ export function Lens({
   };
 
   return (
-    <div className={cn("relative overflow-hidden", className)}>
+    <div className={cn("relative overflow-visible", className)}>
       <div
         ref={stageRef}
         onPointerEnter={onEnter}
@@ -220,8 +220,8 @@ export function Lens({
           aria-hidden
           inert
           className={cn(
-            "pointer-events-none absolute inset-0 overflow-hidden",
-            !reduced && "transition-opacity duration-200",
+            "pointer-events-none absolute inset-0 z-10",
+            !reduced && "transition-opacity duration-300 ease-out",
             shown ? "opacity-100" : "opacity-0"
           )}
         >
@@ -237,15 +237,15 @@ export function Lens({
           ref={rimRef}
           aria-hidden
           className={cn(
-            "pointer-events-none absolute left-0 top-0",
-            !reduced && "transition-opacity duration-200",
+            "pointer-events-none absolute left-0 top-0 z-20",
+            !reduced && "transition-opacity duration-300 ease-out",
             shown ? "opacity-100" : "opacity-0"
           )}
           style={{ width: w, height: h }}
         >
           <div
             className={cn(
-              "absolute inset-0 ring-1 ring-black/10 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.45),inset_0_0_0_3px_rgba(255,255,255,0.85),inset_0_2px_10px_rgba(255,255,255,0.5)] dark:ring-white/15 dark:shadow-[0_18px_50px_-12px_rgba(0,0,0,0.9),inset_0_0_0_3px_rgba(24,24,27,0.9),inset_0_2px_10px_rgba(255,255,255,0.12)]",
+              "absolute inset-0 ring-1 ring-black/10 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35),inset_0_0_0_3px_rgba(255,255,255,0.85),inset_0_2px_10px_rgba(255,255,255,0.5)] dark:ring-white/15 dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.55),inset_0_0_0_3px_rgba(24,24,27,0.9),inset_0_2px_10px_rgba(255,255,255,0.12)]",
               lensClassName
             )}
             style={{ borderRadius: corner }}
