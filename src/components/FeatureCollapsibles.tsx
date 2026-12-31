@@ -1,86 +1,52 @@
-"use client";
 import { ChevronDown } from "lucide-react";
-import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "./lightswind/collapsible";
 
-interface FeatureItemProps {
-  title: string;
-  description: string;
-}
-
-function FeatureItem({ title, description }: FeatureItemProps) {
-  return (
-    <Collapsible className="feature">
-      <CollapsibleTrigger asChild>
-        <div
-          className="feature-trigger"
-          role="button"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              event.currentTarget.click();
-            }
-          }}
-        >
-          <div className="feature-row">
-            <h3>{title}</h3>
-            <ChevronDown
-              className="feature-chevron"
-              size={16}
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-          </div>
-          <CollapsibleContent className="feature-content-inner">
-            <p>{description}</p>
-          </CollapsibleContent>
-        </div>
-      </CollapsibleTrigger>
-    </Collapsible>
-  );
-}
-
-const FEATURES = [
+const features = [
   {
     title: "Short notes",
-    description:
-      "Bite-sized notes by body system, written for recall, not just recognition.",
+    description: "Read concise explanations by body system, with visual analogies and recall questions.",
   },
   {
     title: "Searchable glossary",
-    description:
-      "Find any term fast with full-text search across anatomy and terminology.",
+    description: "Find anatomy terms and review their definitions in one place.",
   },
   {
     title: "Active recall quiz",
-    description:
-      "Test yourself on five anatomy terms and track your best score.",
+    description: "Test yourself on five anatomy terms and track your best score.",
   },
   {
     title: "Spaced review",
-    description:
-      "Flip the card, mark known or unknown, and watch your progress build.",
+    description: "Flip a card, mark what you know, and return to the terms that need practice.",
   },
   {
     title: "Progress dashboard",
-    description:
-      "Sessions, cards reviewed, quiz best, and accuracy over time.",
+    description: "Review quiz scores, cards reviewed, and accuracy over time.",
   },
   {
     title: "Download app",
-    description: "Study offline with the mobile app, anywhere you learn.",
+    description: "Check the download page for available ways to study on your device.",
   },
 ];
 
 export default function FeatureCollapsibles() {
   return (
-    <div className="features-list">
-      {FEATURES.map((feature) => (
-        <FeatureItem key={feature.title} {...feature} />
+    <div className="recall-features">
+      {features.map(({ title, description }) => (
+        <details
+          key={title}
+          className="recall-feature"
+        >
+          <summary className="recall-feature-summary">
+            <span>{title}</span>
+            <ChevronDown
+              size={18}
+              aria-hidden="true"
+              className="recall-feature-chevron"
+            />
+          </summary>
+          <p className="recall-feature-description">
+            {description}
+          </p>
+        </details>
       ))}
     </div>
   );

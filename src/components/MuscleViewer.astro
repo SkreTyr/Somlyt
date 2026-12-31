@@ -1,0 +1,498 @@
+---
+---
+
+<div class="muscle-explorer relative [container-type:inline-size]">
+  <div class="muscle-viewer relative w-full h-[28rem] rounded-[12px] overflow-hidden [background:#181818]">
+    <canvas id="muscle-canvas"></canvas>
+    <p class="muscle-hint absolute left-[50%] bottom-[0.6rem] [transform:translateX(-50%)] m-0 text-[length:0.72rem] text-[color:#9a9a9a] whitespace-nowrap pointer-events-none">Drag to rotate · Scroll to zoom · Click any muscle</p>
+  </div>
+  <aside id="muscle-detail" class="muscle-detail" hidden aria-live="polite">
+    <button id="muscle-close" class="muscle-close" type="button" aria-label="Close muscle details and reset view">×</button>
+    <p class="detail-kicker m-[0_0_0.2rem] text-[length:0.8rem] text-[color:var(--muted)] font-semibold">Muscle</p>
+    <h3 id="muscle-detail-name"></h3>
+    <p id="muscle-detail-desc" class="detail-desc m-[0.6rem_0]"></p>
+    <h4>What it does</h4>
+    <ul id="muscle-detail-functions"></ul>
+  </aside>
+</div>
+
+<script>
+  import * as THREE from "three";
+  import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+  import { tissueMaterial } from "../lib/anatomyMaterials";
+  import { createAnatomyMarkers } from "../lib/anatomyMarkers";
+
+  type MuscleInfo = { name: string; desc: string; facts: string[] };
+  const MUSCLE_INFO: Record<string, MuscleInfo> = {
+    latissimus: {
+      name: "Latissimus dorsi",
+      desc: "A broad back muscle that draws the upper arm down and back.",
+      facts: ["Extends and adducts the shoulder"],
+    },
+    serratus: {
+      name: "Serratus anterior",
+      desc: "Its finger-like slips wrap around the ribs and help move the shoulder blade.",
+      facts: ["Protracts and upwardly rotates the scapula"],
+    },
+    tibialis: {
+      name: "Tibialis anterior",
+      desc: "A muscle along the front of the lower leg that lifts the foot.",
+      facts: ["Dorsiflexes and inverts the foot"],
+    },
+    soleus: {
+      name: "Soleus",
+      desc: "A deeper calf muscle that helps point the foot and maintain standing posture.",
+      facts: ["Plantarflexes the ankle"],
+    },
+    deltoid: {
+      name: "Deltoid",
+      desc: "The triangular cap over your shoulder. It lifts the arm out to the side and is the usual vaccine injection site.",
+      facts: ["Abducts the arm sideways", "Three parts (front, middle, back) move the arm in different directions"],
+    },
+    biceps: {
+      name: "Biceps brachii",
+      desc: "The front upper-arm muscle with two heads. It flexes the elbow and turns the palm upward.",
+      facts: ["Flexes the elbow — the classic 'show your muscle' pose", "Two heads (long and short) share one tendon"],
+    },
+    triceps: {
+      name: "Triceps brachii",
+      desc: "The three-headed muscle on the back of the upper arm. It straightens the elbow — pushing, pressing, extending.",
+      facts: ["The only muscle that straightens the elbow", "About two-thirds of upper-arm mass"],
+    },
+    forearm: {
+      name: "Forearm muscles",
+      desc: "The muscle mass of the forearm that moves the wrist and fingers — grip strength lives here.",
+      facts: ["Flexors on the palm side close the fingers", "Extensors on the back side open them"],
+    },
+    pectoralis: {
+      name: "Pectoralis major",
+      desc: "The broad chest muscle. It pulls the arm across the body and pushes — think push-ups and punches.",
+      facts: ["Moves the arm forward and inward", "Its tendon forms the front edge of the armpit"],
+    },
+    abdominals: {
+      name: "Abdominals (rectus abdominis)",
+      desc: "The 'six-pack' muscle down the front of the torso. Bands of tendon split it into segments.",
+      facts: ["Flexes the trunk (crunches)", "Segments visible are separated by tendinous intersections"],
+    },
+    trapezius: {
+      name: "Trapezius",
+      desc: "The kite-shaped muscle across the upper back and neck. It shrugs your shoulders and steadies the head.",
+      facts: ["Runs from the skull down to the mid-back", "Tense traps = tight neck and shoulders"] ,
+    },
+    gluteus: {
+      name: "Gluteus maximus",
+      desc: "The largest muscle in the body, forming the buttock. It extends the hip — climbing, rising from a chair, sprinting.",
+      facts: ["Largest single muscle by volume", "Extends the thigh backward (hip extension)"],
+    },
+    quadriceps: {
+      name: "Quadriceps",
+      desc: "The four-muscle group on the front of the thigh that straightens the knee — kicking, standing up, walking downstairs.",
+      facts: ["Four muscles share the patellar tendon to the kneecap", "Largest muscle mass in the leg (vastus lateralis)"],
+    },
+    hamstrings: {
+      name: "Hamstrings",
+      desc: "The three muscles on the back of the thigh that bend the knee and pull the leg backward.",
+      facts: ["Oppose the quadriceps at the knee", "Tight hamstrings limit forward bending"],
+    },
+    gastrocnemius: {
+      name: "Gastrocnemius",
+      desc: "The two-headed calf muscle. It points the toes and powers jumping and sprinting.",
+      facts: ["Forms the visible calf bulge", "Plantarflexion: standing on tiptoe"],
+    },
+  };
+
+  const MUSCLE_FUNCTIONS: Record<string, string[]> = {
+    latissimus: ["Pulls the upper arm backward and toward the body.", "Helps turn the upper arm inward."],
+    serratus: ["Moves the shoulder blade forward around the ribs.", "Helps rotate the shoulder blade upward when you raise your arm."],
+    tibialis: ["Lifts the foot toward the shin.", "Helps turn the sole inward."],
+    soleus: ["Points the foot downward.", "Helps keep you upright while standing."],
+    deltoid: ["Lifts the arm out to the side.", "Its front and back fibers help move the arm forward and backward."],
+    biceps: ["Bends the elbow.", "Turns the forearm so the palm faces up."],
+    triceps: ["Straightens the elbow.", "Its long head also helps move the upper arm backward."],
+    forearm: ["Helps bend and straighten the wrist and fingers.", "Supports gripping and releasing objects."],
+    pectoralis: ["Draws the upper arm across the chest.", "Helps turn the upper arm inward."],
+    abdominals: ["Bends the trunk forward.", "Helps brace the abdomen and stabilize the trunk."],
+    trapezius: ["Moves and steadies the shoulder blades.", "Helps shrug the shoulders and support the head."],
+    gluteus: ["Extends the hip, moving the thigh backward.", "Helps turn the thigh outward."],
+    quadriceps: ["Straightens the knee.", "One part also helps bend the hip."],
+    hamstrings: ["Bends the knee.", "Most of the group also extends the hip."],
+    gastrocnemius: ["Points the foot downward.", "Also helps bend the knee."],
+  };
+
+  const canvas = document.getElementById("muscle-canvas") as HTMLCanvasElement | null;
+  if (canvas) {
+    const container = canvas.parentElement as HTMLElement;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x181818);
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    const HOME_POS = new THREE.Vector3(0, 0.35, 5.4);
+    const HOME_TARGET = new THREE.Vector3(0, 0.05, 0);
+    camera.position.copy(HOME_POS);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.copy(HOME_TARGET);
+    controls.enableDamping = true;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 9;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    scene.add(new THREE.HemisphereLight(0xfff6e8, 0x2a2a2a, 0.5));
+    const key = new THREE.DirectionalLight(0xfff2d8, 1.7);
+    key.position.set(3, 4, 4);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.7);
+    rim.position.set(-4, 2, -3);
+    scene.add(rim);
+
+    const figure = new THREE.Group();
+    scene.add(figure);
+
+    const skinMat = tissueMaterial("skin", 0xc69b7d);
+    const ivory = tissueMaterial("bone", 0xe9e2d0);
+    const lipMat = tissueMaterial("skin", 0xa66c65);
+    lipMat.roughness = 0.38;
+    const cheekMat = tissueMaterial("skin", 0xc29480);
+    const fascia = tissueMaterial("muscle", 0xb67c68);
+    const mats = new Map<string, THREE.MeshStandardMaterial>();
+    const groups = new Map<string, THREE.Group>();
+    let selectedId: string | null = null;
+    let quizLock = false;
+    let quizHighlightId: string | null = null;
+    const hiddenMuscles = new Set<string>();
+
+    function setMuscleVisible(id: string, visible: boolean) {
+      if (visible) hiddenMuscles.delete(id);
+      else hiddenMuscles.add(id);
+      const g = groups.get(id);
+      if (g) g.visible = visible;
+    }
+    function resetHiddenMuscles() {
+      for (const id of [...hiddenMuscles]) setMuscleVisible(id, true);
+      hiddenMuscles.clear();
+    }
+
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const sideOf = (s: number) => (s > 0 ? "l" : "r");
+
+    function muscleGroup(id: string) {
+      const mat = tissueMaterial("muscle", 0xa74639);
+      mat.emissive.setHex(0xb85e3f);
+      mat.emissiveIntensity = 0.025;
+      const g = new THREE.Group();
+      g.userData.muscleId = id;
+      mats.set(id, mat);
+      groups.set(id, g);
+      figure.add(g);
+      return { g, mat };
+    }
+    function ball(parent: THREE.Object3D, pos: THREE.Vector3, r: number, mat: THREE.Material, scale?: THREE.Vector3) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), mat);
+      m.position.copy(pos);
+      if (scale) m.scale.copy(scale);
+      parent.add(m);
+      return m;
+    }
+    function capsule(parent: THREE.Object3D, pos: THREE.Vector3, r: number, len: number, mat: THREE.Material, tiltZ = 0) {
+      const points = Array.from({ length: 25 }, (_, i) => {
+        const t = i / 24;
+        const radius = r * Math.pow(Math.sin(Math.PI * t), 0.75) * (0.85 + 0.25 * t);
+        return new THREE.Vector2(Math.max(0.001, radius), (t - 0.5) * (len + r * 2));
+      });
+      const m = new THREE.Mesh(new THREE.LatheGeometry(points, 20), mat);
+      m.position.copy(pos);
+      m.rotation.z = tiltZ;
+      parent.add(m);
+      return m;
+    }
+
+    // Head + neck (skin context), trapezius behind
+    // A continuous tapered torso fills the spaces between the superficial muscles.
+    const rings = [
+      [0.02, 0.23, 0.13], [0.22, 0.27, 0.15], [0.48, 0.21, 0.13],
+      [0.76, 0.24, 0.15], [1.02, 0.32, 0.17], [1.24, 0.37, 0.16], [1.38, 0.16, 0.10],
+    ];
+    const torsoPositions: number[] = [], torsoUV: number[] = [], torsoIndices: number[] = [];
+    rings.forEach(([y, width, depth], j) => {
+      for (let i = 0; i <= 32; i++) {
+        const a = i / 32 * Math.PI * 2;
+        torsoPositions.push(width * Math.cos(a), y, depth * Math.sin(a));
+        torsoUV.push(i / 32, j / (rings.length - 1));
+        if (j && i) {
+          const k = j * 33 + i;
+          torsoIndices.push(k - 34, k - 1, k, k - 34, k, k - 33);
+        }
+      }
+    });
+    const torsoGeometry = new THREE.BufferGeometry();
+    torsoGeometry.setIndex(torsoIndices);
+    torsoGeometry.setAttribute("position", new THREE.Float32BufferAttribute(torsoPositions, 3));
+    torsoGeometry.setAttribute("uv", new THREE.Float32BufferAttribute(torsoUV, 2));
+    torsoGeometry.computeVertexNormals();
+    fascia.side = THREE.DoubleSide;
+    figure.add(new THREE.Mesh(torsoGeometry, fascia));
+    ball(figure, V(0, 1.69, -0.02), 0.175, skinMat, V(0.9, 1.12, 0.97));
+    ball(figure, V(0, 1.56, 0.015), 0.105, skinMat, V(1.12, 0.85, 0.95));
+    ball(figure, V(0, 1.64, 0.145), 0.036, skinMat, V(0.75, 1.5, 1));
+    ball(figure, V(0, 1.575, 0.108), 0.037, lipMat, V(1, 0.18, 0.4));
+    for (const s of [-1, 1]) {
+      ball(figure, V(s * 0.155, 1.65, -0.01), 0.038, skinMat, V(0.45, 1.3, 0.75));
+      ball(figure, V(s * 0.068, 1.665, 0.122), 0.036, skinMat, V(1, 0.45, 0.45));
+      ball(figure, V(s * 0.087, 1.625, 0.105), 0.05, cheekMat, V(1, 0.65, 0.5));
+    }
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.2, 10), skinMat);
+    neck.position.set(0, 1.42, 0);
+    figure.add(neck);
+
+    for (const s of [-1, 1]) {
+      const sd = sideOf(s);
+      // Trapezius: flattened triangle over the upper back
+      const trap = muscleGroup(`trapezius-${sd}`);
+      const trapMesh = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 3), trap.mat);
+      trapMesh.position.set(s * 0.15, 1.24, -0.15);
+      trapMesh.scale.set(1, 1, 0.3);
+      trapMesh.rotation.set(Math.PI, s * 0.35, s * 0.15);
+      trap.g.add(trapMesh);
+
+      // Deltoid cap
+      const delt = muscleGroup(`deltoid-${sd}`);
+      ball(delt.g, V(s * 0.44, 1.27, 0), 0.115, delt.mat, V(1, 1.2, 1));
+
+      // Biceps (front) + triceps (back)
+      const bi = muscleGroup(`biceps-${sd}`);
+      capsule(bi.g, V(s * 0.475, 1.02, 0.05), 0.055, 0.26, bi.mat, -s * 0.16);
+      const tri = muscleGroup(`triceps-${sd}`);
+      capsule(tri.g, V(s * 0.475, 1.02, -0.055), 0.052, 0.27, tri.mat, -s * 0.16);
+
+      // Forearm mass
+      const fore = muscleGroup(`forearm-${sd}`);
+      capsule(fore.g, V(s * 0.54, 0.58, 0.01), 0.047, 0.28, fore.mat, -s * 0.08);
+      capsule(fore.g, V(s * 0.575, 0.58, -0.03), 0.038, 0.24, fore.mat, -s * 0.08);
+
+      // Pectoralis major
+      const pec = muscleGroup(`pectoralis-${sd}`);
+      const pecMesh = ball(pec.g, V(s * 0.155, 1.17, 0.185), 0.125, pec.mat, V(1.2, 0.8, 0.42));
+      pecMesh.rotation.y = -s * 0.3;
+
+      // Gluteus maximus
+      const glu = muscleGroup(`gluteus-${sd}`);
+      ball(glu.g, V(s * 0.155, -0.04, -0.15), 0.125, glu.mat, V(1.05, 1.1, 0.75));
+
+      // Quadriceps (front thigh) + hamstrings (back thigh)
+      const quad = muscleGroup(`quadriceps-${sd}`);
+      capsule(quad.g, V(s * 0.14, -0.4, 0.05), 0.082, 0.42, quad.mat, s * 0.07);
+      ball(quad.g, V(s * 0.2, -0.42, 0.01), 0.07, quad.mat, V(1, 1.6, 0.9)); // vastus lateralis bulge
+      const ham = muscleGroup(`hamstrings-${sd}`);
+      capsule(ham.g, V(s * 0.14, -0.42, -0.065), 0.068, 0.42, ham.mat, s * 0.07);
+
+      // Gastrocnemius calf (two heads merged visually)
+      const gast = muscleGroup(`gastrocnemius-${sd}`);
+      ball(gast.g, V(s * 0.125, -1.12, -0.07), 0.08, gast.mat, V(1, 1.45, 0.85));
+      ball(gast.g, V(s * 0.125, -1.33, -0.055), 0.055, gast.mat, V(1, 1.25, 0.8));
+
+      // Ivory joint hints + skin hands/feet (context)
+      ball(figure, V(s * 0.5, 0.82, 0), 0.05, ivory);
+      ball(figure, V(s * 0.115, -0.8, 0.02), 0.06, ivory);
+      ball(figure, V(s * 0.125, -1.52, 0), 0.045, ivory);
+      ball(figure, V(s * 0.56, 0.19, 0), 0.065, skinMat, V(0.7, 1.4, 0.4));
+      for (let finger = 0; finger < 4; finger++) {
+        ball(figure, V(s * (0.53 + finger * 0.021), 0.095 - Math.sin(finger / 3 * Math.PI) * 0.018, 0),
+          0.013, skinMat, V(0.75, 3.2, 0.85));
+      }
+      ball(figure, V(s * 0.515, 0.17, 0.025), 0.018, skinMat, V(0.8, 2.1, 0.9));
+      ball(figure, V(s * 0.125, -1.58, 0.08), 0.09, skinMat, V(0.62, 0.48, 1.65));
+    }
+
+    // Abdominals: one group, 2×3 segmented blocks + obliques
+    const abs = muscleGroup("abdominals");
+    for (const sx of [-1, 1]) {
+      for (let row = 0; row < 3; row++) {
+        ball(abs.g, V(sx * 0.067, 0.98 - row * 0.13, 0.20), 0.066, abs.mat, V(0.82, 0.95, 0.42));
+      }
+      ball(abs.g, V(sx * 0.24, 0.82, 0.06), 0.11, abs.mat, V(0.55, 1.1, 0.75));
+    }
+
+    // Additional superficial landmarks, positioned on the anterior and posterior surfaces.
+    for (const s of [-1, 1]) {
+      const sd = sideOf(s);
+      const lat = muscleGroup(`latissimus-${sd}`);
+      const l = ball(lat.g, V(s * 0.19, 0.96, -0.14), 0.15, lat.mat, V(0.78, 1.65, 0.35));
+      l.rotation.z = -s * 0.28;
+      const serr = muscleGroup(`serratus-${sd}`);
+      for (let i = 0; i < 4; i++) {
+        const slip = ball(serr.g, V(s * (0.27 - i * 0.014), 1.03 - i * 0.07, 0.12), 0.052, serr.mat, V(0.6, 1.15, 0.45));
+        slip.rotation.z = s * 0.65;
+      }
+      const tib = muscleGroup(`tibialis-${sd}`);
+      capsule(tib.g, V(s * 0.15, -1.15, 0.045), 0.035, 0.35, tib.mat, s * 0.04);
+      const soleus = muscleGroup(`soleus-${sd}`);
+      capsule(soleus.g, V(s * 0.13, -1.28, -0.04), 0.052, 0.26, soleus.mat);
+    }
+
+    function resize() {
+      const w = container.clientWidth || 320;
+      const h = container.clientHeight || 448;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    new ResizeObserver(resize).observe(container);
+
+    const detail = document.getElementById("muscle-detail") as HTMLElement | null;
+    const detailName = document.getElementById("muscle-detail-name");
+    const detailDesc = document.getElementById("muscle-detail-desc");
+    const detailFunctions = document.getElementById("muscle-detail-functions");
+    const baseOf = (id: string) => id.replace(/-[lr]$/, "");
+    const displayName = (id: string) => {
+      const base = MUSCLE_INFO[baseOf(id)];
+      if (!base) return id;
+      const side = id.endsWith("-l") ? " (L)" : id.endsWith("-r") ? " (R)" : "";
+      return base.name + side;
+    };
+
+    let cameraMove: {
+      start: number; fromPosition: THREE.Vector3; fromTarget: THREE.Vector3;
+      position: THREE.Vector3; target: THREE.Vector3;
+    } | null = null;
+    function flyTo(position: THREE.Vector3, target: THREE.Vector3) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cameraMove = null;
+        camera.position.copy(position);
+        controls.target.copy(target);
+        controls.update();
+        return;
+      }
+      cameraMove = {
+        start: performance.now(), fromPosition: camera.position.clone(),
+        fromTarget: controls.target.clone(), position: position.clone(), target: target.clone(),
+      };
+    }
+    controls.addEventListener("start", () => { cameraMove = null; });
+
+    function selectMuscle(id: string | null) {
+      selectedId = id;
+      window.dispatchEvent(
+        new CustomEvent("somlyt:bone-selected", {
+          detail: {
+            subject: "muscles",
+            id,
+            name: id ? displayName(id) : null,
+            fact: id ? (MUSCLE_INFO[baseOf(id)]?.facts?.[0] ?? null) : null,
+          },
+        }),
+      );
+      if (quizLock) return;
+      const info = id ? MUSCLE_INFO[baseOf(id)] : undefined;
+      if (detail) detail.hidden = !info;
+      if (!id) {
+        flyTo(HOME_POS, HOME_TARGET);
+        return;
+      }
+      if (!info) return;
+      if (detailName) detailName.textContent = displayName(id);
+      if (detailDesc) detailDesc.textContent = info.desc;
+      if (detailFunctions) {
+        detailFunctions.replaceChildren(...(MUSCLE_FUNCTIONS[baseOf(id)] ?? []).map((action) => {
+          const item = document.createElement("li");
+          item.textContent = action;
+          return item;
+        }));
+      }
+      const group = groups.get(id);
+      if (!group) return;
+      group.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(group);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3()).length();
+      const direction = camera.position.clone().sub(controls.target).normalize();
+      const distance = THREE.MathUtils.clamp(size * 3, 1.25, 4.2);
+      flyTo(center.clone().addScaledVector(direction, distance), center);
+    }
+    document.getElementById("muscle-close")?.addEventListener("click", () => selectMuscle(null));
+
+    window.addEventListener("somlyt:quiz-start", (e) => {
+      if ((e as CustomEvent).detail?.subject === "muscles") {
+        selectMuscle(null);
+        cameraMove = null;
+        quizLock = true;
+        resetHiddenMuscles();
+      }
+    });
+    window.addEventListener("somlyt:quiz-end", (e) => {
+      if ((e as CustomEvent).detail?.subject === "muscles") {
+        quizLock = false;
+        quizHighlightId = null;
+        resetHiddenMuscles();
+        selectMuscle(null);
+      }
+    });
+    window.addEventListener("somlyt:highlight-bone", (e) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.subject === "muscles") quizHighlightId = d.id ?? null;
+    });
+    window.addEventListener("somlyt:bone-visibility", (e) => {
+      const d = (e as CustomEvent).detail;
+      if (d?.subject !== "muscles") return;
+      if (d.id === "all") { resetHiddenMuscles(); return; }
+      if (typeof d.id === "string") setMuscleVisible(d.id, !!d.visible);
+    });
+
+    const markers = createAnatomyMarkers(figure, groups);
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downAt: { x: number; y: number } | null = null;
+    canvas.addEventListener("pointerdown", (e) => {
+      downAt = { x: e.clientX, y: e.clientY };
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!downAt) return;
+      const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
+      downAt = null;
+      if (moved > 6) return;
+      const rect = canvas.getBoundingClientRect();
+      pointer.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, camera);
+      const pool = [...groups.entries()]
+        .filter(([id]) => !hiddenMuscles.has(id))
+        .map(([, g]) => g);
+      const hits = raycaster.intersectObjects(pool, true);
+      if (!hits.length) {
+        const id = markers.pick(raycaster);
+        if (id) selectMuscle(id);
+        return;
+      }
+      let obj: THREE.Object3D | null = hits[0].object;
+      while (obj && !obj.userData.muscleId) obj = obj.parent;
+      if (obj?.userData.muscleId) selectMuscle(obj.userData.muscleId);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (cameraMove) {
+        const progress = Math.min(1, (performance.now() - cameraMove.start) / 650);
+        const eased = progress * progress * (3 - 2 * progress);
+        camera.position.lerpVectors(cameraMove.fromPosition, cameraMove.position, eased);
+        controls.target.lerpVectors(cameraMove.fromTarget, cameraMove.target, eased);
+        if (progress === 1) cameraMove = null;
+      }
+      markers.update(camera, controls.target, selectedId || quizHighlightId, performance.now() / 1000, HOME_POS.distanceTo(HOME_TARGET));
+      for (const [id, mat] of mats) {
+        const active = selectedId === id || quizHighlightId === id;
+        mat.emissiveIntensity = active ? 0.35 : 0.025;
+      }
+      if (!selectedId && !quizLock) figure.rotation.y += 0.004;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+</script>
+
+

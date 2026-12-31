@@ -1,0 +1,140 @@
+---
+import { SYSTEMS, type SystemName } from "../lib/systemModels";
+const systems = Object.entries(SYSTEMS) as [SystemName, (typeof SYSTEMS)[SystemName]][];
+---
+
+<div class="system-explorer">
+  <div class="system-tabs flex flex-wrap gap-2 mb-4" aria-label="Anatomical models">
+    {systems.map(([id, system]) => <button type="button" data-model={id} aria-pressed={id === "skin"}>{system.title}</button>)}
+  </div>
+  <p id="system-intro" class="muted"></p>
+  <div class="system-grid grid grid-cols-[minmax(0,_2fr)_minmax(220px,_1fr)] gap-4">
+    <div class="system-stage relative h-[30rem] rounded-[var(--radius)] overflow-hidden [background:#181818]">
+      <canvas id="system-canvas" aria-label="Interactive 3D anatomical model"></canvas>
+      <p>Drag to rotate · Scroll or pinch to zoom</p>
+    </div>
+    <aside class="part-panel [border:1px_solid_var(--line)] rounded-[var(--radius)] p-4">
+      <h2>Structures</h2>
+      <div id="system-parts" class="part-list flex flex-wrap gap-[0.4rem]"></div>
+      <div class="part-detail [border-top:1px_solid_var(--line)] mt-4 pt-4" aria-live="polite">
+        <h3 id="part-name">Select a structure</h3>
+        <p id="part-description">Choose a part in the list or select it on the model.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  import * as THREE from "three";
+  import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+  import { buildSystem, SYSTEMS, type SystemName } from "../lib/systemModels";
+  import { createAnatomyMarkers } from "../lib/anatomyMarkers";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("#system-canvas");
+  if (canvas) {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x181818);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.minDistance = 2;
+    controls.maxDistance = 16;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    scene.add(new THREE.HemisphereLight(0xfff5eb, 0x555555, 1.1));
+    const key = new THREE.DirectionalLight(0xffffff, 2.3);
+    key.position.set(3, 4, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.2);
+    rim.position.set(-3, 2, -3); scene.add(rim);
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-model]")];
+    const list = document.querySelector<HTMLElement>("#system-parts")!;
+    const intro = document.querySelector<HTMLElement>("#system-intro")!;
+    const name = document.querySelector<HTMLElement>("#part-name")!;
+    const description = document.querySelector<HTMLElement>("#part-description")!;
+    let model: ReturnType<typeof buildSystem> | undefined;
+    let markers: ReturnType<typeof createAnatomyMarkers> | undefined;
+    let selected: string | null = null;
+    let homeDistance = 5;
+    function select(id: string) {
+      if (!model?.parts.has(id)) return;
+      const part = model.parts.get(id)!;
+      selected = id;
+      name.textContent = part.name;
+      description.textContent = part.description;
+      for (const [key, mat] of model.materials) {
+        mat.emissive.setHex(0xffffff);
+        mat.emissiveIntensity = key === id ? 0.12 : 0;
+      }
+      list.querySelectorAll<HTMLButtonElement>("button").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.part === id)));
+    }
+    function load(id: SystemName) {
+      if (model) {
+        markers?.dispose();
+        scene.remove(model.group);
+        model.group.traverse((obj) => { if (obj instanceof THREE.Mesh) obj.geometry.dispose(); });
+        model.materials.forEach((m) => m.dispose());
+      }
+      model = buildSystem(id);
+      scene.add(model.group);
+      const bounds = new THREE.Box3().setFromObject(model.group);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3()).length();
+      homeDistance = size * 1.35;
+      camera.position.copy(center).add(new THREE.Vector3(0.25, 0.3, 1).normalize().multiplyScalar(size * 1.35));
+      controls.target.copy(center); controls.update();
+      const parts = new Map<string, THREE.Object3D>();
+      for (const child of model.group.children) {
+        if (typeof child.userData.part === "string") parts.set(child.userData.part, child);
+      }
+      markers = createAnatomyMarkers(model.group, parts);
+      intro.textContent = SYSTEMS[id].intro;
+      list.replaceChildren();
+      model.parts.forEach((part, key) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.textContent = part.name; button.dataset.part = key;
+        button.addEventListener("click", () => select(key));
+        list.append(button);
+      });
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.model === id)));
+      select(model.parts.keys().next().value!);
+      const url = new URL(location.href);
+      url.searchParams.set("model", id);
+      history.replaceState(null, "", url);
+    }
+    function resize() {
+      const width = canvas!.clientWidth || 320, height = canvas!.clientHeight || 400;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height; camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(canvas);
+    buttons.forEach((b) => b.addEventListener("click", () => load(b.dataset.model as SystemName)));
+    const initial = new URLSearchParams(location.search).get("model");
+    load(initial && Object.prototype.hasOwnProperty.call(SYSTEMS, initial) ? initial as SystemName : "skin");
+    resize();
+    const ray = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let down: { x: number; y: number } | null = null;
+    canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || !model) { down = null; return; }
+      down = null;
+      const rect = canvas.getBoundingClientRect();
+      pointer.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
+      ray.setFromCamera(pointer, camera);
+      const hit = ray.intersectObject(model.group, true)[0];
+      let obj: THREE.Object3D | null = hit?.object ?? null;
+      while (obj && !obj.userData.part) obj = obj.parent;
+      if (obj?.userData.part) select(obj.userData.part);
+    });
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      markers?.update(camera, controls.target, selected, performance.now() / 1000, homeDistance);
+      renderer.render(scene, camera);
+    });
+  }
+</script>
+
+

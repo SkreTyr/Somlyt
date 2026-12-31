@@ -1,0 +1,194 @@
+<section class="wrap home-block py-[clamp(2rem,_4vw,_3.5rem)]" id="recall">
+  <div class="practice-grid grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] gap-6 items-stretch">
+    <div class="practice-panel h-[32rem] overflow-y-auto [border:1px_solid_var(--line)] [background:var(--bg)] rounded-[16px] p-[clamp(1.15rem,_2.5vw,_1.75rem)] shadow-[var(--shadow)]">
+      <h2>Recall quiz</h2>
+      <p class="section-intro text-[color:var(--muted)] m-[0_0_1.5rem]">Test yourself on five anatomy terms.</p>
+      <div id="home-quiz" aria-live="polite"></div>
+    </div>
+    <div class="practice-panel dashboard-panel h-[32rem] overflow-y-auto [border:1px_solid_var(--line)] [background:var(--bg)] rounded-[16px] p-[clamp(1.15rem,_2.5vw,_1.75rem)] shadow-[var(--shadow)]">
+      <h2>Your recall dashboard</h2>
+      <dl class="stats">
+        <div><dt>Quiz attempts</dt><dd id="home-attempts">0</dd></div>
+        <div><dt>Questions answered</dt><dd id="home-answered">0</dd></div>
+        <div><dt>Best score</dt><dd id="home-best">—</dd></div>
+      </dl>
+      <div class="accuracy-head flex justify-between mb-2"><span>Accuracy</span><strong id="home-accuracy">—</strong></div>
+      <svg class="activity-chart block w-full h-[72px] text-[color:var(--muted)] [background:var(--surface-2)] rounded-[10px] m-[0_0_0.75rem]" viewBox="0 0 300 65" role="img" aria-label="Recent quiz scores">
+        <polyline id="home-activity" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+      <p class="muted small">Progress is saved in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap home-block py-[clamp(2rem,_4vw,_3.5rem)]">
+  <h2 class="font-display text-[length:clamp(2.2rem,4vw,3rem)]">Flashcard drill</h2>
+  <p class="section-intro text-[color:var(--muted)] m-[0_0_1.5rem]">Say the definition out loud first. Flip the card, then mark how you did.</p>
+  <div class="flash-panel max-w-[580px] mx-[auto]">
+    <button class="flip-card block w-full h-[220px] [border:0] p-0 [background:transparent] [perspective:1000px] cursor-pointer [font:inherit]" id="home-reveal" type="button" aria-pressed="false" aria-label="Flip flashcard">
+      <span class="flip-inner">
+        <span class="flip-face flip-front absolute [inset:0] flex flex-col items-center justify-center gap-3 p-6 rounded-[16px] [backface-visibility:hidden] shadow-[var(--shadow)]">
+          <strong id="home-card-term"></strong>
+          <small>Tap to reveal the answer</small>
+        </span>
+        <span class="flip-face flip-back absolute [inset:0] flex flex-col items-center justify-center gap-3 p-6 rounded-[16px] [backface-visibility:hidden] shadow-[var(--shadow)]" aria-hidden="true">
+          <strong id="home-card-answer"></strong>
+          <small>How did you do?</small>
+        </span>
+      </span>
+    </button>
+    <div class="actions flex flex-wrap gap-3">
+      <button class="btn btn-ghost" id="home-learning" type="button" disabled>Still learning</button>
+      <button class="btn btn-primary" id="home-known" type="button" disabled>I knew it</button>
+    </div>
+    <p id="home-card-progress" class="muted small"></p>
+    <div class="progress-track h-[8px] rounded-full [background:var(--surface-2)] overflow-hidden" aria-hidden="true"><div id="home-card-fill"></div></div>
+  </div>
+</section>
+
+<script>
+  const cards = [
+    ["Heart", "A muscular pump that moves blood through the circulation."],
+    ["Neuron", "A nerve cell that receives and transmits signals."],
+    ["Alveoli", "Small air sacs where gases exchange with blood."],
+    ["Hemoglobin", "A protein in red blood cells that carries oxygen."],
+    ["Synapse", "A junction where a neuron communicates with another cell."],
+    ["Myelin", "An insulating sheath around many axons."],
+    ["Osmosis", "Movement of water across a selectively permeable membrane."],
+    ["Cardiac output", "The volume of blood pumped by a ventricle per minute."],
+  ];
+  const questions = cards.slice(0, 5);
+  const quiz = document.querySelector<HTMLElement>("#home-quiz")!;
+  const attemptsEl = document.querySelector("#home-attempts")!;
+  const answeredEl = document.querySelector("#home-answered")!;
+  const bestEl = document.querySelector("#home-best")!;
+  type Stats = { attempts: number; answered: number; best: number; last?: number; history: number[] };
+  let stats: Stats = { attempts: 0, answered: 0, best: 0, history: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem("somlyt:quiz") || "null");
+    if (saved && Number.isFinite(saved.best)) {
+      const attempts = Number.isFinite(saved.attempts) ? saved.attempts : 1;
+      stats = { attempts, answered: attempts * questions.length, best: saved.best,
+        last: saved.last, history: Array.isArray(saved.history) ? saved.history : [saved.best] };
+    }
+  } catch {}
+  function dashboard() {
+    attemptsEl.textContent = String(stats.attempts);
+    answeredEl.textContent = String(stats.answered);
+    bestEl.textContent = stats.attempts ? `${stats.best}/${questions.length}` : "—";
+    const history = stats.history.filter(Number.isFinite).slice(-20);
+    document.querySelector("#home-accuracy")!.textContent = history.length
+      ? `${Math.round(history.reduce((a, b) => a + b, 0) / (history.length * questions.length) * 100)}%` : "—";
+    const points = history.map((n, i) => `${8 + i / Math.max(1, history.length - 1) * 284},${57 - n / questions.length * 49}`);
+    if (points.length === 1) points.push(points[0].replace(/^8,/, "292,"));
+    document.querySelector("#home-activity")!.setAttribute("points", points.join(" "));
+  }
+  let index = 0, score = 0;
+  function renderQuiz() {
+    quiz.replaceChildren();
+    quiz.classList.remove("quiz-enter");
+    void quiz.offsetWidth;
+    quiz.classList.add("quiz-enter");
+    const title = document.createElement("h3");
+    quiz.append(title);
+    if (index === questions.length) {
+      title.textContent = `Score: ${score}/${questions.length}`;
+      const retry = document.createElement("button");
+      retry.className = "btn btn-primary"; retry.textContent = "Try again";
+      retry.onclick = () => { index = 0; score = 0; renderQuiz(); };
+      quiz.append(retry);
+      return;
+    }
+    title.textContent = `What is ${questions[index][0].toLowerCase()}?`;
+    const counter = document.createElement("p");
+    counter.className = "muted small"; counter.textContent = `Question ${index + 1} of ${questions.length}`;
+    quiz.append(counter);
+    const choices = document.createElement("div"); choices.className = "quiz-choices";
+    const feedback = document.createElement("p");
+    feedback.className = "quiz-feedback";
+    feedback.setAttribute("role", "status");
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "btn btn-primary quiz-next";
+    next.textContent = index === questions.length - 1 ? "See score" : "Next question";
+    next.hidden = true;
+    const answers = [questions[index][1], ...questions.filter((_, i) => i !== index).slice(0, 2).map(c => c[1])];
+    const shift = index % answers.length;
+    answers.push(...answers.splice(0, shift));
+    answers.forEach(answer => {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "quiz-option"; button.textContent = answer;
+      button.onclick = () => {
+        const correct = answer === questions[index][1];
+        if (correct) score++;
+        choices.querySelectorAll("button").forEach(b => {
+          b.disabled = true;
+          if (b.textContent === questions[index][1]) b.classList.add("is-correct");
+        });
+        if (!correct) button.classList.add("is-wrong");
+        feedback.textContent = correct ? "Correct." : `Answer: ${questions[index][1]}`;
+        next.onclick = () => {
+          index++;
+          if (index === questions.length) {
+            stats.attempts++; stats.answered += questions.length; stats.best = Math.max(stats.best, score);
+            stats.last = score; stats.history.push(score);
+            try { localStorage.setItem("somlyt:quiz", JSON.stringify(stats)); } catch {}
+            dashboard();
+          }
+          renderQuiz();
+        };
+        next.hidden = false;
+      };
+      choices.append(button);
+    });
+    quiz.append(choices);
+    quiz.append(feedback, next);
+  }
+  dashboard(); renderQuiz();
+  const term = document.querySelector<HTMLElement>("#home-card-term")!;
+  const answer = document.querySelector<HTMLElement>("#home-card-answer")!;
+  const progress = document.querySelector<HTMLElement>("#home-card-progress")!;
+  const reveal = document.querySelector<HTMLButtonElement>("#home-reveal")!;
+  const learning = document.querySelector<HTMLButtonElement>("#home-learning")!;
+  const known = document.querySelector<HTMLButtonElement>("#home-known")!;
+  let card = 0;
+  let flipped = false;
+  const flipInner = reveal.querySelector<HTMLElement>(".flip-inner")!;
+  const back = reveal.querySelector<HTMLElement>(".flip-back")!;
+  const front = reveal.querySelector<HTMLElement>(".flip-front")!;
+  function renderCard() {
+    term.textContent = cards[card][0]; answer.textContent = cards[card][1];
+    flipped = false;
+    flipInner.classList.remove("flipped");
+    reveal.setAttribute("aria-pressed", "false");
+    reveal.setAttribute("aria-label", `Flashcard: ${cards[card][0]}. Flip to reveal answer.`);
+    front.setAttribute("aria-hidden", "false"); back.setAttribute("aria-hidden", "true");
+    learning.disabled = known.disabled = true;
+    progress.textContent = `Card ${card + 1} of ${cards.length}`;
+    document.querySelector<HTMLElement>("#home-card-fill")!.style.width = `${card / cards.length * 100}%`;
+  }
+  reveal.onclick = () => {
+    flipped = !flipped;
+    flipInner.classList.toggle("flipped", flipped);
+    reveal.setAttribute("aria-pressed", String(flipped));
+    reveal.setAttribute("aria-label", flipped
+      ? `Answer: ${cards[card][1]} Flip to return.`
+      : `Flashcard: ${cards[card][0]}. Flip to reveal answer.`);
+    front.setAttribute("aria-hidden", String(flipped)); back.setAttribute("aria-hidden", String(!flipped));
+    learning.disabled = known.disabled = !flipped;
+  };
+  const advance = (knew: boolean) => {
+    try {
+      const review = JSON.parse(localStorage.getItem("somlyt:review") || "{}");
+      const key = knew ? "known" : "unknown";
+      review[key] = (Number(review[key]) || 0) + 1;
+      localStorage.setItem("somlyt:review", JSON.stringify(review));
+    } catch {}
+    card = (card + 1) % cards.length; renderCard();
+  };
+  learning.onclick = () => advance(false);
+  known.onclick = () => advance(true);
+  renderCard();
+</script>
+
+
