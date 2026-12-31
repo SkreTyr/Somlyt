@@ -2,9 +2,18 @@
 title: "Neuroscience basics: neurons and synapses"
 description: "Electrical signaling and chemical transmission in the nervous system."
 pubDate: 2026-11-28
-subject: "Neuroscience"
+subject: "Nerves"
+subtopic: "Neurons & signals"
 tags: ["nervous-system", "basics"]
 ---
+
+<figure class="note-figure">
+  <picture>
+    <source media="(max-width: 520px)" srcset="/assets/notes/nerves/neuroscience-basics.mobile.svg" />
+    <img src="/assets/notes/nerves/neuroscience-basics.svg" alt="Neuroscience basics analogy diagram" width="800" height="250" />
+  </picture>
+  <figcaption>Neurons carry signals and communicate with other cells.</figcaption>
+</figure>
 
 ## Neurons
 
