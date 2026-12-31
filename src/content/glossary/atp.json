@@ -1,0 +1,9 @@
+{
+    "subject":  "Cells",
+    "term":  "ATP",
+    "related":  [
+                    "Mitochondria",
+                    "ADP"
+                ],
+    "definition":  "Adenosine triphosphate — the energy currency cells use to power work."
+}

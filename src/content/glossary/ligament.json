@@ -1,0 +1,9 @@
+{
+    "subject":  "Bones",
+    "term":  "Ligament",
+    "related":  [
+                    "Tendon",
+                    "Joint"
+                ],
+    "definition":  "A fibrous band connecting two bones at a joint, providing stability."
+}

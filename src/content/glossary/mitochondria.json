@@ -1,0 +1,9 @@
+{
+    "subject":  "Cells",
+    "term":  "Mitochondria",
+    "related":  [
+                    "ATP",
+                    "Glucose"
+                ],
+    "definition":  "Organelles that produce ATP by breaking down glucose and oxygen."
+}

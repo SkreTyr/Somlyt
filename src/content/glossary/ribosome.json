@@ -1,0 +1,10 @@
+{
+    "subject":  "Cells",
+    "term":  "Ribosome",
+    "related":  [
+                    "mRNA",
+                    "Protein",
+                    "Translation"
+                ],
+    "definition":  "The cellular structure that reads mRNA and builds proteins from amino acids."
+}

@@ -1,0 +1,10 @@
+{
+    "subject":  "Skin",
+    "term":  "Epidermis",
+    "related":  [
+                    "Dermis",
+                    "Melanin",
+                    "Keratin"
+                ],
+    "definition":  "The outermost layer of skin — a waterproof barrier that constantly renews itself."
+}

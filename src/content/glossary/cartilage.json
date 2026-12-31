@@ -1,0 +1,9 @@
+{
+    "subject":  "Bones",
+    "term":  "Cartilage",
+    "related":  [
+                    "Bone",
+                    "Joint"
+                ],
+    "definition":  "A flexible, rubbery tissue that cushions joints and shapes parts of the body."
+}

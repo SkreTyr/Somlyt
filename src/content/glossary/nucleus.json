@@ -1,0 +1,9 @@
+{
+    "subject":  "Cells",
+    "term":  "Nucleus",
+    "related":  [
+                    "DNA",
+                    "Chromosome"
+                ],
+    "definition":  "The membrane-bound organelle that stores the cell\u0027s genetic material (DNA)."
+}

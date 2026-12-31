@@ -1,0 +1,9 @@
+{
+    "subject":  "Cardiovascular",
+    "term":  "Diastolic",
+    "related":  [
+                    "Systolic",
+                    "Blood pressure"
+                ],
+    "definition":  "The bottom blood pressure number — pressure when the heart relaxes between beats."
+}

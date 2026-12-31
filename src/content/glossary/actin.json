@@ -1,0 +1,9 @@
+{
+    "subject":  "Muscles",
+    "term":  "Actin",
+    "related":  [
+                    "Myosin",
+                    "Sarcomere"
+                ],
+    "definition":  "A thin protein filament in muscle fibers that myosin pulls on to cause contraction."
+}

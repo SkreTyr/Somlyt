@@ -1,0 +1,10 @@
+{
+    "subject":  "Cardiovascular",
+    "term":  "Vein",
+    "related":  [
+                    "Artery",
+                    "Capillary",
+                    "Valve"
+                ],
+    "definition":  "A blood vessel that returns blood to the heart at low pressure, with one-way valves."
+}

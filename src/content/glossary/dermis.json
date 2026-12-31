@@ -1,0 +1,10 @@
+{
+    "subject":  "Skin",
+    "term":  "Dermis",
+    "related":  [
+                    "Epidermis",
+                    "Hypodermis",
+                    "Collagen"
+                ],
+    "definition":  "The middle layer of skin containing collagen, blood vessels, nerves, and glands."
+}

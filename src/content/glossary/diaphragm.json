@@ -1,0 +1,9 @@
+{
+    "subject":  "Respiratory",
+    "term":  "Diaphragm",
+    "related":  [
+                    "Breathing",
+                    "Lungs"
+                ],
+    "definition":  "A dome-shaped muscle below the lungs that flattens to draw air in during inhalation."
+}

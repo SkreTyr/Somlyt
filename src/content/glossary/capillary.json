@@ -1,0 +1,10 @@
+{
+    "subject":  "Cardiovascular",
+    "term":  "Capillary",
+    "related":  [
+                    "Artery",
+                    "Vein",
+                    "Diffusion"
+                ],
+    "definition":  "The smallest blood vessel — one cell thick — where oxygen and nutrients exchange with tissues."
+}

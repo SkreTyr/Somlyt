@@ -1,0 +1,9 @@
+{
+    "subject":  "Bones",
+    "term":  "Femur",
+    "related":  [
+                    "Humerus",
+                    "Skeleton"
+                ],
+    "definition":  "The thigh bone — the longest and strongest bone in the body."
+}

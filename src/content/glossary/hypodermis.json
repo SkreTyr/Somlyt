@@ -1,0 +1,9 @@
+{
+    "subject":  "Skin",
+    "term":  "Hypodermis",
+    "related":  [
+                    "Dermis",
+                    "Fat"
+                ],
+    "definition":  "The deepest skin layer, mostly fat, that cushions, insulates, and stores energy."
+}

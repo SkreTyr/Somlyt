@@ -1,0 +1,10 @@
+{
+    "subject":  "Cells",
+    "term":  "mRNA",
+    "related":  [
+                    "DNA",
+                    "Protein",
+                    "Ribosome"
+                ],
+    "definition":  "Messenger RNA — a working copy of a gene that carries instructions from the nucleus to the ribosome."
+}

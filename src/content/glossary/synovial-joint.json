@@ -1,0 +1,9 @@
+{
+    "subject":  "Bones",
+    "term":  "Synovial joint",
+    "related":  [
+                    "Hinge joint",
+                    "Ball-and-socket joint"
+                ],
+    "definition":  "A freely moveable joint enclosed in a fluid-filled capsule, allowing wide range of motion."
+}

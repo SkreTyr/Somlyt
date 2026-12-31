@@ -1,0 +1,9 @@
+{
+    "subject":  "Cardiovascular",
+    "term":  "Ventricle",
+    "related":  [
+                    "Atrium",
+                    "Heart"
+                ],
+    "definition":  "A lower heart chamber that pumps blood out (right = to lungs, left = to body)."
+}

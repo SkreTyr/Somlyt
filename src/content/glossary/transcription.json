@@ -1,0 +1,9 @@
+{
+    "subject":  "Cells",
+    "term":  "Transcription",
+    "related":  [
+                    "Translation",
+                    "mRNA"
+                ],
+    "definition":  "The process of copying a DNA segment into mRNA inside the nucleus."
+}

@@ -1,0 +1,10 @@
+{
+    "subject":  "Respiratory",
+    "term":  "Bronchi",
+    "related":  [
+                    "Trachea",
+                    "Bronchioles",
+                    "Alveoli"
+                ],
+    "definition":  "The two main air passages branching from the trachea into each lung."
+}

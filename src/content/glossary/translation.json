@@ -1,0 +1,10 @@
+{
+    "subject":  "Cells",
+    "term":  "Translation",
+    "related":  [
+                    "Transcription",
+                    "Protein",
+                    "Ribosome"
+                ],
+    "definition":  "The process where a ribosome reads mRNA and assembles amino acids into a protein."
+}

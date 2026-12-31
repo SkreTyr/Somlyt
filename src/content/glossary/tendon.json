@@ -1,0 +1,9 @@
+{
+    "subject":  "Muscles",
+    "term":  "Tendon",
+    "related":  [
+                    "Ligament",
+                    "Muscle"
+                ],
+    "definition":  "A tough fibrous cord that connects a muscle to a bone."
+}

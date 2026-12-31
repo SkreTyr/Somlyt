@@ -1,0 +1,9 @@
+{
+    "subject":  "Cardiovascular",
+    "term":  "Atrium",
+    "related":  [
+                    "Ventricle",
+                    "Heart"
+                ],
+    "definition":  "An upper heart chamber that receives blood (right = from body, left = from lungs)."
+}

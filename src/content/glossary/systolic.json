@@ -1,0 +1,9 @@
+{
+    "subject":  "Cardiovascular",
+    "term":  "Systolic",
+    "related":  [
+                    "Diastolic",
+                    "Blood pressure"
+                ],
+    "definition":  "The top blood pressure number — pressure when the heart contracts and pushes blood out."
+}

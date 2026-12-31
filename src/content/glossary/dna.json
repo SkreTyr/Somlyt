@@ -1,0 +1,9 @@
+{
+    "subject":  "Cells",
+    "term":  "DNA",
+    "related":  [
+                    "RNA",
+                    "Gene"
+                ],
+    "definition":  "Deoxyribonucleic acid — the molecule that stores genetic instructions in the nucleus."
+}

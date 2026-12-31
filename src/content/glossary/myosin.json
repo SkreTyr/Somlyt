@@ -1,0 +1,9 @@
+{
+    "subject":  "Muscles",
+    "term":  "Myosin",
+    "related":  [
+                    "Actin",
+                    "ATP"
+                ],
+    "definition":  "A thick protein filament in muscle fibers whose heads grab actin and pull it inward."
+}
