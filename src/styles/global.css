@@ -2,7 +2,10 @@
 
 @theme {
   --font-sans: "Quicksand", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bebas Neue", "Arial Black", sans-serif;
 }
+
+@layer base{
 
 :root {
   --bg: #FFFFFF;
@@ -15,209 +18,189 @@
   --line: #DADADA;
   --brand: #1C1C1C;
   --brand-soft: #EDEDED;
-  --accent: #383838;
-  --accent-soft: #EDEDED;
-  --radius: 8px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
-  font-size: 17px;
-  color-scheme: light;
+  --accent: #555555;
+  --accent-soft: #eeeeee;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.05);
+  @apply text-[length:16px] [color-scheme:light];
 }
 
 *,
 *::before,
 *::after {
-  box-sizing: border-box;
+  @apply [box-sizing:border-box];
 }
 
 html {
-  scroll-behavior: smooth;
+  @apply [scroll-behavior:auto] [scroll-padding-top:5rem];
 }
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Quicksand", "Segoe UI", system-ui, sans-serif;
-  line-height: 1.65;
+  @apply m-0;
+  /* Clip (not hidden) so overflowing decorations like the Lens loupe paint
+     freely inside the page without creating a horizontal scrollbar, and
+     position: sticky keeps working. */
+  @apply [background:var(--bg)] [font-family:"Quicksand",_"Segoe_UI",_system-ui,_sans-serif] text-[color:var(--text)] leading-[1.6];
+}
+
+/* No section may spill sideways on narrow screens (decorations like the
+   Lens rim/shadow clip at the section edge instead of pushing the page). */
+section {
+  @apply text-[color:var(--text)] [font-family:"Quicksand",_"Segoe_UI",_system-ui,_sans-serif] leading-[1.65];
   -webkit-font-smoothing: antialiased;
 }
 
 h1 {
-  font-family: "Bebas Neue", "Arial Black", sans-serif;
-  color: var(--ink);
+  @apply [font-family:"Bebas_Neue",_"Arial_Black",_sans-serif] text-[color:var(--ink)];
 }
 
 h2,
 h3,
 h4 {
-  color: var(--ink);
-  font-family: "Quicksand", "Segoe UI", system-ui, sans-serif;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.5em;
+  @apply text-[color:var(--ink)] [font-family:"Quicksand",_"Segoe_UI",_system-ui,_sans-serif] leading-[1.2] tracking-[-0.02em] m-[0_0_0.5em];
 }
 
 h1 {
-  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  @apply text-[length:clamp(1.9rem,_4vw,_2.9rem)];
 }
 
 h2 {
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  margin-top: 2.2rem;
+  @apply text-[length:clamp(1.4rem,_2.4vw,_1.9rem)] mt-[2.2rem];
 }
 
 h3 {
-  font-size: 1.15rem;
+  @apply text-[length:1.15rem];
 }
 
 p {
-  margin: 0 0 1rem;
+  @apply m-[0_0_1rem];
 }
 
 a {
-  color: var(--ink);
+  @apply text-[color:var(--ink)];
 }
 
 img,
 svg {
-  max-width: 100%;
-  height: auto;
+  @apply max-w-full h-auto;
 }
 
 .wrap {
-  width: min(1080px, 100% - 2.5rem);
-  margin-inline: auto;
+  @apply w-[min(1120px,_100%_-_3rem)] mx-[auto];
 }
 
 .muted {
-  color: var(--muted);
+  @apply text-[color:var(--muted)];
 }
 
 .small {
-  font-size: 0.875rem;
+  @apply text-[length:0.875rem];
 }
 
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.6rem 1rem;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  @apply inline-flex items-center justify-center gap-[0.4rem] p-[0.6rem_1rem] rounded-[var(--radius)] [border:1px_solid_transparent] [font:inherit] text-[length:0.92rem] font-semibold no-underline cursor-pointer [transition:background_0.15s_ease,_border-color_0.15s_ease,_transform_0.15s_ease] shadow-[0_1px_2px_rgb(0_0_0_/_0.06)];
 }
 
 .btn:hover {
-  transform: translateY(-1px);
+  @apply [transform:none];
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: #FFFFFF;
+  @apply [background:var(--ink)] text-[color:#FFFFFF];
 }
 
 .btn-primary:hover {
-  background: #383838;
-  color: #FFFFFF;
+  @apply [background:#383838] text-[color:#FFFFFF];
 }
 
 .btn-ghost {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--ink);
+  @apply [background:transparent] border-[color:var(--line)] text-[color:var(--ink)];
 }
 
 .btn-ghost:hover {
-  background: var(--surface-2);
-  color: var(--ink);
+  @apply [background:var(--surface-2)] text-[color:var(--ink)];
 }
 
 .btn-sm {
-  padding: 0.4rem 0.85rem;
-  font-size: 0.85rem;
+  @apply p-[0.4rem_0.85rem] text-[length:0.85rem];
 }
 
 .skip-link {
-  position: absolute;
-  left: -999px;
+  @apply absolute left-[-999px];
 }
 
 .skip-link:focus {
-  left: 1rem;
-  top: 1rem;
-  z-index: 100;
-  background: var(--surface);
-  color: var(--ink);
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  box-shadow: var(--shadow);
+  @apply left-[1rem] top-[1rem] z-[100] [background:var(--surface)] text-[color:var(--ink)] p-[0.5rem_1rem] rounded-[0.5rem] shadow-[var(--shadow)];
 }
 
 .card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  box-shadow: var(--shadow);
+  @apply relative [background:#fff] rounded-[var(--radius)] p-5 [border:1px_solid_var(--line)] shadow-none;
 }
 
 .grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  @apply grid gap-4 grid-cols-[repeat(auto-fit,_minmax(min(220px,_100%),_1fr))];
 }
 
 .prose > :first-child {
-  margin-top: 0;
+  @apply mt-0;
 }
 
 .prose > :last-child {
-  margin-bottom: 0;
+  @apply mb-0;
 }
 
 .prose blockquote {
-  margin: 1.5rem 0;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--ink);
-  background: #fff;
-  border-radius: 0 10px 10px 0;
-  color: var(--muted);
+  @apply m-[1.5rem_0] p-[0.75rem_1rem] [border-left:4px_solid_var(--ink)] [background:#fff] rounded-[0_10px_10px_0] text-[color:var(--muted)];
 }
 
 .prose pre {
-  overflow-x: auto;
-  padding: 1rem;
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: #F2EFE9;
-  font-size: 0.875rem;
+  @apply overflow-x-auto p-4 rounded-[var(--radius)] [background:var(--ink)] text-[color:#F2EFE9] text-[length:0.875rem];
 }
 
 .prose code {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.9em;
+  @apply [font-family:"JetBrains_Mono",_ui-monospace,_monospace] text-[length:0.9em];
 }
 
 .prose :not(pre) > code {
-  background: #EDEAE3;
-  padding: 0.1rem 0.35rem;
-  border-radius: 0.35rem;
+  @apply [background:#EDEAE3] p-[0.1rem_0.35rem] rounded-[0.35rem];
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  @apply [outline:2px_solid_var(--ink)] [outline-offset:2px];
+}
+
+[hidden] {
+  display: none !important;
 }
 
 @media (max-width: 640px) {
   .wrap {
-    width: min(1080px, 100% - 1.5rem);
+    @apply w-[min(1120px,_100%_-_2rem)];
   }
+}
+
+/* Shared interaction styles keep navigation and reading surfaces quiet. */
+a.card, button, .btn, summary {
+  @apply [transition:background-color_160ms_ease,_border-color_160ms_ease,_color_160ms_ease];
+}
+a.card:hover {
+  @apply [background:#f7f8f8] border-[color:#aeb8b9] shadow-none;
+}
+.btn {
+  @apply shadow-none;
+}
+.btn-ghost:hover {
+  @apply border-[color:#aeb8b9];
+}
+:focus-visible {
+  @apply [outline-color:var(--accent)];
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 }

@@ -10,6 +10,7 @@ const notes = defineCollection({
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
       subject: z.string().default("General"),
+      subtopic: z.string().optional(),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
       hero: image().optional(),

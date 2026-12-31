@@ -1,0 +1,66 @@
+@reference "./global.css";
+
+/* Shared feedback for the homepage quiz and the anatomy lab quizzes. */
+.quiz-choices button.quiz-option,
+.quiz-side .q-option {
+  @apply relative pr-[2.4rem] [transition:background-color_180ms_ease,_border-color_180ms_ease,_color_180ms_ease,_box-shadow_180ms_ease,_transform_180ms_ease];
+}
+
+.quiz-choices button.quiz-option:hover:not(:disabled),
+.quiz-side .q-option:hover:not(:disabled) {
+  @apply [background:var(--surface-2)] border-[color:var(--faint)] shadow-[0_2px_6px_rgb(0_0_0_/_0.08)] [transform:translateY(-1px)];
+}
+
+.quiz-choices button.quiz-option:active:not(:disabled),
+.quiz-side .q-option:active:not(:disabled) { @apply [transform:translateY(0)]; }
+
+.quiz-choices button.quiz-option:focus-visible,
+.quiz-side .q-option:focus-visible {
+  @apply [outline:2px_solid_var(--accent)] [outline-offset:2px];
+}
+
+.quiz-choices button.quiz-option.is-correct,
+.quiz-side .q-option.is-correct {
+  @apply [background:var(--ink)] border-[color:var(--ink)] text-[color:white] opacity-[1] [animation:quiz-correct-pop_450ms_ease];
+}
+
+.quiz-choices button.quiz-option.is-wrong,
+.quiz-side .q-option.is-wrong {
+  @apply [background:#f7eae8] border-[color:#b24a44] text-[color:var(--ink)] opacity-[1] [animation:quiz-answer-shake_450ms_ease] no-underline;
+}
+
+.quiz-option.is-correct::after, .q-option.is-correct::after,
+.quiz-option.is-wrong::after, .q-option.is-wrong::after {
+  @apply absolute right-[0.85rem] top-[50%] font-bold [animation:quiz-icon-in_200ms_ease_both];
+}
+.quiz-option.is-correct::after, .q-option.is-correct::after { @apply [content:"✓"]; }
+.quiz-option.is-wrong::after, .q-option.is-wrong::after { @apply [content:"×"] text-[color:#a23b32]; }
+
+.quiz-enter { @apply [animation:quiz-fade-in_180ms_ease_both]; }
+@keyframes quiz-correct-pop {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+}
+@keyframes quiz-answer-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+@keyframes quiz-icon-in {
+  from { opacity: 0; transform: translateY(-50%) scale(0.6); }
+  to { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+@keyframes quiz-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-option, .q-option, .quiz-enter, .quiz-side.shake,
+  .quiz-option::after, .q-option::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .quiz-choices button.quiz-option:hover:not(:disabled),
+  .quiz-side .q-option:hover:not(:disabled) { @apply [transform:none]; }
+}
