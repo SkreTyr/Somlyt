@@ -12,10 +12,18 @@ const path = Astro.url.pathname;
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="/">
-      <span class="brand-mark" aria-hidden="true">S</span>
       <span class="brand-text font-display text-[22px] leading-none tracking-[0.08em] md:text-[26px]">Somlyt</span>
     </a>
-    <nav aria-label="Main">
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Open menu"
+    >
+      <span aria-hidden="true">☰</span>
+    </button>
+    <nav id="site-nav" aria-label="Main">
       <ul>
         {links.map((l) => (
           <li>
@@ -30,6 +38,30 @@ const path = Astro.url.pathname;
   </div>
 </header>
 
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+  const nav = document.getElementById("site-nav");
+  if (toggle && nav) {
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    toggle.addEventListener("click", () =>
+      setOpen(!(toggle.getAttribute("aria-expanded") === "true")),
+    );
+    nav.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
+
 <style>
   .site-header {
     position: sticky;
@@ -43,8 +75,28 @@ const path = Astro.url.pathname;
   .header-inner {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    flex-wrap: nowrap;
+    gap: clamp(0.75rem, 2.5vw, 1.5rem);
     padding-block: 0.75rem;
+  }
+
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .nav-toggle:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .brand {
@@ -70,22 +122,6 @@ const path = Astro.url.pathname;
     letter-spacing: -0.01em;
     font-size: 1.05rem;
     line-height: 1;
-  }
-
-  .brand-mark {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 0.6rem;
-    background: var(--brand);
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 800;
-  }
-
-  .brand span {
-    font-size: 0.85rem;
   }
 
   .brand small {
@@ -147,17 +183,56 @@ const path = Astro.url.pathname;
     background: var(--brand);
   }
 
+  @media (max-width: 900px) {
+    .header-inner {
+      gap: 0.75rem;
+    }
+
+    nav a {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.88rem;
+    }
+  }
+
   @media (max-width: 720px) {
-    nav {
-      display: none;
+    .header-inner {
+      flex-wrap: wrap;
     }
 
     .brand {
-      margin-right: auto;
+      margin-right: 0;
     }
 
     .btn-download {
       margin-left: auto;
+      order: 2;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+      order: 3;
+    }
+
+    .header-inner nav {
+      display: none;
+      order: 4;
+      flex-basis: 100%;
+      margin-inline: 0;
+      padding-bottom: 0.5rem;
+    }
+
+    .header-inner nav.open {
+      display: block;
+    }
+
+    nav ul {
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    nav a {
+      padding: 0.7rem 0.9rem;
+      font-size: 1rem;
     }
   }
 </style>
