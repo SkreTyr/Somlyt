@@ -9,7 +9,7 @@ const steps = [
 ---
 
 <PageLayout title="How to study" description="A simple three-step method for using the Somlyt study guide.">
-  <section class="wrap page-head">
+  <section class="wrap page-head py-[2.5rem_1.5rem]">
     <h1 class="font-display text-[32px] leading-none tracking-[0.03em] md:text-[44px]">How to study</h1>
     <p class="muted">A short routine that keeps review focused.</p>
   </section>
@@ -17,7 +17,7 @@ const steps = [
   <section class="wrap steps">
     {steps.map((s) => (
       <div class="card step">
-        <span class="num" aria-hidden="true">{s.n}</span>
+        <span class="num absolute top-[-0.85rem] left-[1rem] grid [place-items:center] w-[1.9rem] h-[1.9rem] rounded-[50%] [background:var(--brand)] text-[color:#fff] font-bold text-[length:0.9rem]" aria-hidden="true">{s.n}</span>
         <h2>{s.title}</h2>
         <p>{s.body}</p>
       </div>
@@ -27,69 +27,10 @@ const steps = [
   <section class="wrap cta">
     <h2>Ready to start?</h2>
     <p>Browse the latest notes or search the glossary.</p>
-    <div class="hero-actions">
+    <div class="hero-actions flex flex-wrap gap-3 mt-4">
       <a class="btn btn-primary" href="/notes">Browse notes</a>
       <a class="btn btn-ghost" href="/glossary">Search glossary</a>
     </div>
   </section>
 </PageLayout>
 
-<style>
-  .page-head {
-    padding-block: 2.5rem 1.5rem;
-  }
-
-  .steps {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
-
-  .step {
-    position: relative;
-  }
-
-  .num {
-    position: absolute;
-    top: -0.85rem;
-    left: 1rem;
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 50%;
-    background: var(--brand);
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.9rem;
-  }
-
-  .step h2 {
-    font-size: 1.1rem;
-    margin: 0.5rem 0 0.4rem;
-  }
-
-  .step p {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  .cta {
-    margin-block: 3rem;
-    padding: 2rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface-2);
-  }
-
-  .cta p {
-    color: var(--muted);
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-</style>

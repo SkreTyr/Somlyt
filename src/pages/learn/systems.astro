@@ -1,0 +1,25 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import SystemViewer from "../../components/SystemViewer.astro";
+---
+
+<PageLayout title="Body systems" description="Explore interactive schematic models of skin, nerves, heart, lungs and cells.">
+  <section class="wrap systems-page py-8">
+    <a class="back-link inline-flex items-center gap-[0.55rem] min-h-[2.4rem] p-[0.35rem_0.85rem] [border:1px_solid_var(--line)] rounded-full [background:var(--bg)] text-[color:var(--ink)] font-semibold text-[length:0.9rem] no-underline [transition:background_160ms_ease,_border-color_160ms_ease,_color_160ms_ease]" href="/learn"><span aria-hidden="true">←</span> Back to anatomy lab</a>
+    <h1>Body systems</h1>
+    <p class="intro text-[color:var(--muted)] max-w-[70ch] mb-6">Explore individual structures in five interactive models. These simplified models show spatial relationships and are not clinical scans.</p>
+    <SystemViewer />
+    <section class="references">
+      <h2>Study references</h2>
+      <ul>
+        <li><a href="https://openstax.org/books/anatomy-and-physiology/pages/5-1-layers-of-the-skin">OpenStax · Skin layers</a></li>
+        <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue">OpenStax · Nervous tissue</a></li>
+        <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy">OpenStax · Heart anatomy</a></li>
+        <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs">OpenStax · The lungs</a></li>
+        <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/3-2-the-cytoplasm-and-cellular-organelles">OpenStax · Cellular organelles</a></li>
+      </ul>
+    </section>
+  </section>
+</PageLayout>
+
+
