@@ -7,7 +7,7 @@ import react from "@astrojs/react";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig({
-  site: "https://somlyt.example",
+  site: "https://somlyt.vercel.app",
   integrations: [mdx(), sitemap(), react()],
   vite: {
     plugins: [tailwindcss()],
